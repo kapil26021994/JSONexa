@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('jsonexa_theme') || localStorage.getItem('theme');
+          var isDark = false; // Default set to light
+          if (saved === 'dark') {
+            isDark = true;
+          } else if (saved === 'light') {
+            isDark = false;
+          } else if (saved === 'system') {
+            isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          } else {
+            isDark = false; // Default set to light
+          }
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.classList.remove('light');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.remove('dark');
+            root.classList.add('light');
+            root.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>JSONexa — Fast, Privacy-First JSON Developer Toolkit</title>
+    
+    <!-- Anti-Inspection (Basic) -->
+    <script>
+      // NOTE: This does not prevent inspection. It only makes it slightly harder for casual users.
+      // Sophisticated users can always bypass this via browser settings.
+      document.addEventListener('contextmenu', event => event.preventDefault());
+      // document.onkeydown = function(e) {
+      //   if(e.keyCode == 123) return false;
+      //   if(e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0) || e.keyCode == 'U'.charCodeAt(0))) return false;
+      //   if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+      // }
+    </script>
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="JSONexa — Fast, Privacy-First JSON Developer Toolkit" />
+    <meta name="description" content="Fast, privacy-first JSON developer toolkit for formatting, validating, minifying, and inspecting data. Perform all operations locally in your browser." />
+    <meta name="keywords" content="json formatter, json validator, json pretty print, format json online, json beautifier, json minify, json to csv, json tree viewer, json repair, client side json tool, json health score" />
+    <meta name="author" content="JSONexa" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <link rel="canonical" href="https://jsonexa.dev/" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="application-name" content="JSONexa" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jsonexa.dev/" />
+    <meta property="og:site_name" content="JSONexa" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="JSONexa — Fast, Privacy-First JSON Developer Toolkit" />
+    <meta property="og:description" content="Fast, privacy-first JSON developer toolkit for formatting, validating, minifying, and inspecting data." />
+    <meta property="og:image" content="https://jsonexa.dev/src/assets/images/jsonexa_walkthrough_1786299990095.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="JSONexa Developer Toolkit interface and workflow preview" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://jsonexa.dev/" />
+    <meta name="twitter:title" content="JSONexa — Fast, Privacy-First JSON Developer Toolkit" />
+    <meta name="twitter:description" content="Fast, privacy-first JSON developer toolkit for formatting, validating, minifying, and inspecting data." />
+    <meta name="twitter:image" content="https://jsonexa.dev/src/assets/images/jsonexa_walkthrough_1786299990095.jpg" />
+    <meta name="twitter:image:alt" content="JSONexa Developer Toolkit preview" />
+
+    <!-- Schema.org JSON-LD Structured Data for Search Graph -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://jsonexa.dev/#website",
+          "url": "https://jsonexa.dev/",
+          "name": "JSONexa",
+          "description": "Fast, privacy-first JSON developer toolkit for formatting, validating, minifying, and inspecting data.",
+          "inLanguage": "en-US"
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://jsonexa.dev/#webapp",
+          "url": "https://jsonexa.dev/",
+          "name": "JSONexa",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "All modern browsers (Chrome, Safari, Firefox, Edge)",
+          "browserRequirements": "Requires JavaScript. Modern ES2022+ web standards.",
+          "description": "Zero-upload client-side developer suite to format, minify, auto-repair, validate, and inspect JSON payloads.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "100% Client-Side Privacy & Zero-Upload Processing",
+            "Real-time JSON syntax validation with line/column error detection",
+            "1-Click Auto-Repair for dirty JSON (quotes, commas, comments)",
+            "Pretty-print formatting with 2-space, 4-space, or tab indents",
+            "Fast JSON minification for API payload optimization",
+            "Interactive collapsible JSON tree view and key-path extractor",
+            "Side-by-side visual JSON diff & discrepancy comparison",
+            "Automated TypeScript interface and Zod schema code generator",
+            "RFC 4180 compliant JSON to CSV spreadsheet converter"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://jsonexa.dev/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is my JSON uploaded or processed on any external server?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. JSONexa processes 100% of your data client-side in your browser using local JavaScript engines and Web Workers. Your data never touches our servers, third-party APIs, or analytics trackers."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does JSONexa calculate the JSON Health Score?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The health score evaluates 5 deterministic categories: Structure, Consistency, Data Quality, Security, and Complexity. Deductions are calculated locally based on issues such as type mismatches, unmasked API keys or JWTs, excessive nesting, and high null ratios."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can JSONexa auto-repair invalid or dirty JSON?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes! JSONexa includes a smart Auto-Fix engine that repairs single quotes, removes trailing commas, strips C-style comments (// and /* */), and adds quotes around unquoted object keys automatically."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What export formats are supported?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "JSONexa supports exporting formatted JSON, minified JSON, CSV spreadsheets, generated TypeScript interfaces (.ts), Zod validation schemas, and printable PDF documents."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <!-- Fallback semantic markup for search engine crawlers -->
+    <noscript>
+      <header>
+        <h1>JSONexa — Free Online JSON Formatter, Validator & Tree Inspector</h1>
+        <p>A fast, 100% client-side privacy-first JSON developer toolkit. Format, validate, repair, and convert JSON without sending data to servers.</p>
+      </header>
+      <main>
+        <section>
+          <h2>Key Features</h2>
+          <ul>
+            <li>Client-Side Privacy: All operations run locally inside your browser</li>
+            <li>Instant JSON Pretty-Print & Minifier with customizable indentation</li>
+            <li>Syntax Validation with exact line and column error indicators</li>
+            <li>Auto-Fix dirty JSON: strips trailing commas and converts unquoted keys</li>
+            <li>Interactive Tree View with node-depth expanding and path extraction</li>
+            <li>Convert JSON to CSV, TypeScript interfaces, and Zod schemas</li>
+          </ul>
+        </section>
+      </main>
+    </noscript>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "short_name": "JSONPilot",
+  "name": "JSONPilot — Private JSON Developer Toolkit & Schema Inspector",
+  "description": "Fast, 100% client-side privacy JSON formatter, validator, tree inspector, and JSON-LD schema builder.",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#4f46e5",
+  "background_color": "#0a0a0a"
+}

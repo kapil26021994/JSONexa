@@ -1,0 +1,7 @@
+# robots.txt for JSONPilot
+User-agent: *
+Allow: /
+
+# Directives
+Sitemap: https://jsonpilot.dev/sitemap.xml
+Host: https://jsonpilot.dev
