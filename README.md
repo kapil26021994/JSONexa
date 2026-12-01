@@ -17,7 +17,7 @@ JSONexa is a lightweight, high-performance, and secure online JSON formatter, va
 
 ## Built With
 
-- **React**:Leveraging modern React features and hooks to build a performant, component-driven, and reactive user interface.
+- **Angular**: Leveraging the latest Angular features for a performant, reactive UI.
 - **Tailwind CSS**: Used for crafting a modern, responsive, and clean design system.
 - **Monaco Editor**: Powering the core JSON editing experience with advanced features like syntax highlighting and intelligent formatting.
 
