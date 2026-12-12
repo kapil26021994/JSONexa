@@ -20,8 +20,7 @@ import {
   Trash2,
   Sun,
   Moon,
-  MoreHorizontal,
-  MessageSquare
+  MoreHorizontal
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -44,7 +43,6 @@ interface HeaderProps {
   onDownload: () => void;
   onOpenConvert?: () => void;
   onOpenShare?: () => void;
-  onOpenContact?: () => void;
   onExportCsv?: () => void;
   onFileUpload: (file: File) => void;
   onLoadSample?: (content: string) => void;
@@ -53,6 +51,7 @@ interface HeaderProps {
   canBeRepaired?: boolean;
   displayMode?: 'standard' | 'compact';
   activeAction?: 'format' | 'minify' | 'repair';
+  isWorkspaceView?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -69,13 +68,13 @@ export const Header: React.FC<HeaderProps> = ({
   onCopy,
   onDownload,
   onOpenConvert,
-  onOpenContact,
   onExportCsv,
   onFileUpload,
   onClear,
   isCopied = false,
   canBeRepaired = false,
   activeAction = 'format',
+  isWorkspaceView = true,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,20 +121,8 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </button>
 
-            {/* Quick Actions: Contact, Theme, Fullscreen & Menu Toggle */}
+            {/* Quick Actions: Theme, Fullscreen & Menu Toggle */}
             <div className="flex items-center gap-1.5 shrink-0">
-              {onOpenContact && (
-                <button
-                  onClick={onOpenContact}
-                  className="h-8 px-2.5 rounded-xl border border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FAF8F5] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] hover:text-[#C81E3D] dark:hover:text-[#FB7185] flex items-center justify-center gap-1 text-xs font-semibold transition-colors cursor-pointer"
-                  aria-label="Contact Us"
-                  title="Contact Us"
-                  id="mobile-header-contact-btn"
-                >
-                  <MessageSquare className="w-3.5 h-3.5 text-[#C81E3D] dark:text-[#FB7185]" />
-                  <span>Contact</span>
-                </button>
-              )}
 
               <button
                 onClick={() => {
@@ -190,7 +177,7 @@ export const Header: React.FC<HeaderProps> = ({
                 if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                activeTab === 'editor'
+                isWorkspaceView && activeTab === 'editor'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
                   : 'text-[#52525B] dark:text-[#A1A1AA]'
               }`}
@@ -202,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => setActiveTab('tree')}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                activeTab === 'tree'
+                isWorkspaceView && activeTab === 'tree'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
                   : 'text-[#52525B] dark:text-[#A1A1AA]'
               }`}
@@ -214,7 +201,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => setActiveTab('diff')}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                activeTab === 'diff'
+                isWorkspaceView && activeTab === 'diff'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
                   : 'text-[#52525B] dark:text-[#A1A1AA]'
               }`}
@@ -396,19 +383,6 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               )}
 
-              {onOpenContact && (
-                <button
-                  onClick={() => {
-                    onOpenContact();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] font-medium cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
-                  <span>Contact Us</span>
-                </button>
-              )}
-
               {onClear && (
                 <button
                   onClick={() => {
@@ -456,7 +430,7 @@ export const Header: React.FC<HeaderProps> = ({
                 if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className={`flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                activeTab === 'editor'
+                isWorkspaceView && activeTab === 'editor'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
                   : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
               }`}
@@ -469,7 +443,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => setActiveTab('tree')}
               className={`flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                activeTab === 'tree'
+                isWorkspaceView && activeTab === 'tree'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
                   : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
               }`}
@@ -482,7 +456,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => setActiveTab('diff')}
               className={`flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                activeTab === 'diff'
+                isWorkspaceView && activeTab === 'diff'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
                   : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
               }`}
@@ -634,19 +608,6 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* 5. Right-Aligned Utilities (pushed to the right with ml-auto) */}
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
-            {/* Contact Us Button */}
-            {onOpenContact && (
-              <button
-                onClick={onOpenContact}
-                className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#FFF1F2] dark:hover:bg-[#3B0D18] text-[#18181B] dark:text-[#FAFAFA] hover:text-[#C81E3D] dark:hover:text-[#FB7185] text-xs font-semibold border border-[#DDD6CA] dark:border-[#3F3F46] hover:border-[#FECDD3] dark:hover:border-[#881337] transition-colors cursor-pointer"
-                title="Open Contact Us form"
-                id="header-contact-us-btn"
-              >
-                <MessageSquare className="w-3.5 h-3.5 text-[#C81E3D] dark:text-[#FB7185]" />
-                <span className="hidden lg:inline whitespace-nowrap">Contact Us</span>
-              </button>
-            )}
-
             {/* Theme Toggle Button */}
             <button
               id="dark-mode-toggle"

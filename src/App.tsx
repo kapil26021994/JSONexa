@@ -13,9 +13,18 @@ import { JsonTreeView } from './components/JsonTreeView';
 import { JsonDiffView } from './components/JsonDiffView';
 import { StatusBar } from './components/StatusBar';
 import { Footer } from './components/Footer';
-import { FooterModal, FooterTab } from './components/FooterModal';
+import { AboutPage } from './components/pages/AboutPage';
+import { PrivacyPage } from './components/pages/PrivacyPage';
+import { TermsPage } from './components/pages/TermsPage';
+import { ContactPage } from './components/pages/ContactPage';
 import { ShareModal } from './components/ShareModal';
 import { ConvertModal } from './components/ConvertModal';
+import {
+  PageRoute,
+  PAGE_PATHS,
+  ROUTE_METADATA,
+  resolveRouteFromPathname,
+} from './types/routes';
 
 export default function App() {
   const { theme, setTheme, effectiveTheme, toggleTheme } = useTheme();
@@ -24,29 +33,74 @@ export default function App() {
   // Global Language i18n state
   const [lang, setLang] = useState<LanguageCode>('en');
 
-  // Navigation State
+  // Navigation & Page Route State
+  const [activeRoute, setActiveRoute] = useState<PageRoute>(() =>
+    resolveRouteFromPathname(window.location.pathname)
+  );
   const [activeTab, setActiveTab] = useState<ActiveTab>('editor');
   const [indent, setIndent] = useState<IndentOption>('2');
 
   // Modal States
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isConvertOpen, setIsConvertOpen] = useState(false);
-  const [isFooterOpen, setIsFooterOpen] = useState(false);
-  const [footerTab, setFooterTab] = useState<FooterTab>('about');
 
   // Core JSON Text State - starts empty without default sample data
   const [jsonText, setJsonText] = useState<string>('');
 
-  // Sync canonical & OpenGraph URLs dynamically for the active SPA origin
+  const navigateTo = useCallback((route: PageRoute) => {
+    const targetPath = PAGE_PATHS[route];
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (currentPath !== targetPath) {
+      window.history.pushState({ route }, '', targetPath);
+    }
+    setActiveRoute(route);
+  }, []);
+
+  const handleSelectWorkspaceTab = useCallback(
+    (tab: ActiveTab) => {
+      setActiveTab(tab);
+      if (activeRoute !== 'workspace') {
+        navigateTo('workspace');
+      }
+    },
+    [activeRoute, navigateTo]
+  );
+
+  // Listen for browser Back/Forward navigation
   useEffect(() => {
+    const handlePopState = () => {
+      setActiveRoute(resolveRouteFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Sync page title, description, canonical & OpenGraph URLs dynamically for active route
+  useEffect(() => {
+    const meta = ROUTE_METADATA[activeRoute];
+    document.title = meta.title;
+
     const currentUrl = window.location.origin + window.location.pathname;
     const canonical = document.querySelector('link[rel="canonical"]');
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const metaTitle = document.querySelector('meta[name="title"]');
     const ogUrl = document.querySelector('meta[property="og:url"]');
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDesc = document.querySelector('meta[property="og:description"]');
     const twitterUrl = document.querySelector('meta[name="twitter:url"]');
+    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+    const twitterDesc = document.querySelector('meta[name="twitter:description"]');
+
     if (canonical) canonical.setAttribute('href', currentUrl);
+    if (metaDesc) metaDesc.setAttribute('content', meta.description);
+    if (metaTitle) metaTitle.setAttribute('content', meta.title);
     if (ogUrl) ogUrl.setAttribute('content', currentUrl);
+    if (ogTitle) ogTitle.setAttribute('content', meta.title);
+    if (ogDesc) ogDesc.setAttribute('content', meta.description);
     if (twitterUrl) twitterUrl.setAttribute('content', currentUrl);
-  }, []);
+    if (twitterTitle) twitterTitle.setAttribute('content', meta.title);
+    if (twitterDesc) twitterDesc.setAttribute('content', meta.description);
+  }, [activeRoute]);
 
   // Automatically parse encoded JSON from URL hash if shared via permalink
   useEffect(() => {
@@ -98,8 +152,8 @@ export default function App() {
     setExecutionTimeMs(performance.now() - start);
     setDisplayMode('standard');
     setActiveAction('format');
-    setActiveTab('editor');
-  }, [jsonText, indent, format]);
+    handleSelectWorkspaceTab('editor');
+  }, [jsonText, indent, format, handleSelectWorkspaceTab]);
 
   const handleMinify = useCallback(async () => {
     const start = performance.now();
@@ -108,8 +162,8 @@ export default function App() {
     setExecutionTimeMs(performance.now() - start);
     setDisplayMode('compact');
     setActiveAction('minify');
-    setActiveTab('editor');
-  }, [jsonText, minify]);
+    handleSelectWorkspaceTab('editor');
+  }, [jsonText, minify, handleSelectWorkspaceTab]);
 
   const handleToggleDisplayMode = useCallback(() => {
     if (!validationResult.isValid || parsedData === null) return;
@@ -119,8 +173,8 @@ export default function App() {
     const space = indent === '2' ? 2 : indent === '4' ? 4 : '\t';
     const newText = nextMode === 'compact' ? JSON.stringify(parsedData) : JSON.stringify(parsedData, null, space);
     setJsonText(newText);
-    setActiveTab('editor');
-  }, [displayMode, validationResult.isValid, parsedData, indent]);
+    handleSelectWorkspaceTab('editor');
+  }, [displayMode, validationResult.isValid, parsedData, indent, handleSelectWorkspaceTab]);
 
   const handleRepair = useCallback(() => {
     if (!jsonText.trim()) return;
@@ -138,8 +192,8 @@ export default function App() {
     }
     setExecutionTimeMs(performance.now() - start);
     setDisplayMode('standard');
-    setActiveTab('editor');
-  }, [jsonText, indent]);
+    handleSelectWorkspaceTab('editor');
+  }, [jsonText, indent, handleSelectWorkspaceTab]);
 
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(jsonText);
@@ -336,7 +390,7 @@ export default function App() {
         setTheme={setTheme}
         effectiveTheme={effectiveTheme}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSelectWorkspaceTab}
         lang={lang}
         setLang={setLang}
         isValid={validationResult.isValid}
@@ -349,61 +403,64 @@ export default function App() {
         onDownload={handleDownload}
         onOpenConvert={() => setIsConvertOpen(true)}
         onOpenShare={() => setIsShareOpen(true)}
-        onOpenContact={() => {
-          setFooterTab('contact');
-          setIsFooterOpen(true);
-        }}
         onExportCsv={handleExportCsv}
-        onFileUpload={handleFileUpload}
-        onClear={handleClear}
+        onFileUpload={(file) => {
+          handleFileUpload(file);
+          if (activeRoute !== 'workspace') navigateTo('workspace');
+        }}
+        onClear={() => {
+          handleClear();
+          if (activeRoute !== 'workspace') navigateTo('workspace');
+        }}
         displayMode={displayMode}
         activeAction={activeAction}
         isCopied={isCopied}
         canBeRepaired={validationResult.canBeRepaired}
+        isWorkspaceView={activeRoute === 'workspace'}
       />
 
-      {/* Main Workspace Body */}
+      {/* Main Workspace / Separated Page Body */}
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        {/* Active Tab View Display */}
-        <main className="flex-1 relative min-h-0 overflow-hidden">
-          {activeTab === 'editor' && (
-            <div
-              className="h-full w-full overflow-y-auto flex flex-col scroll-smooth"
-              id="editor-page-container"
-            >
-              {/* 1st Page JSON Editor Canvas */}
-              <div className={`${isFullscreen ? 'h-full flex-1' : 'h-[calc(100%-3.75rem)] sm:h-[calc(100%-2.25rem)] min-h-[340px]'} shrink-0 relative z-30 transition-all duration-200`}>
-                <JsonEditor
-                  value={jsonText}
-                  onChange={setJsonText}
-                  validationResult={validationResult}
-                  theme={effectiveTheme}
-                  onFormat={handleFormat}
-                  onRepair={handleRepair}
-                  onFileUpload={handleFileUpload}
-                  jumpToErrorTrigger={jumpToErrorTrigger}
-                />
-              </div>
-
-              {/* Bottom Diagnostics Status Bar (Now directly below JSON Editor canvas) */}
-              <StatusBar
-                validationResult={validationResult}
-                byteSize={jsonText.length}
-                nodeCount={parsedData && typeof parsedData === 'object' ? Object.keys(parsedData).length : 0}
-                executionTimeMs={executionTimeMs}
-                displayMode={displayMode}
-                onToggleDisplayMode={handleToggleDisplayMode}
-                isValid={validationResult.isValid}
-                onJumpToError={() => setJumpToErrorTrigger((n) => n + 1)}
-              />
-              
-              {!isFullscreen && (
-                <div className="shrink-0 bg-[#FAF8F5] dark:bg-[#121214]">
-                  <Documentation />
+        {activeRoute === 'workspace' ? (
+          <main className="flex-1 relative min-h-0 overflow-hidden">
+            {activeTab === 'editor' && (
+              <div
+                className="h-full w-full overflow-y-auto flex flex-col scroll-smooth"
+                id="editor-page-container"
+              >
+                {/* 1st Page JSON Editor Canvas */}
+                <div className={`${isFullscreen ? 'h-full flex-1' : 'h-[calc(100%-3.75rem)] sm:h-[calc(100%-2.25rem)] min-h-[340px]'} shrink-0 relative z-30 transition-all duration-200`}>
+                  <JsonEditor
+                    value={jsonText}
+                    onChange={setJsonText}
+                    validationResult={validationResult}
+                    theme={effectiveTheme}
+                    onFormat={handleFormat}
+                    onRepair={handleRepair}
+                    onFileUpload={handleFileUpload}
+                    jumpToErrorTrigger={jumpToErrorTrigger}
+                  />
                 </div>
-              )}
-            </div>
-          )}
+
+                {/* Bottom Diagnostics Status Bar (Now directly below JSON Editor canvas) */}
+                <StatusBar
+                  validationResult={validationResult}
+                  byteSize={jsonText.length}
+                  nodeCount={parsedData && typeof parsedData === 'object' ? Object.keys(parsedData).length : 0}
+                  executionTimeMs={executionTimeMs}
+                  displayMode={displayMode}
+                  onToggleDisplayMode={handleToggleDisplayMode}
+                  isValid={validationResult.isValid}
+                  onJumpToError={() => setJumpToErrorTrigger((n) => n + 1)}
+                />
+
+                {!isFullscreen && (
+                  <div className="shrink-0 bg-[#FAF8F5] dark:bg-[#121214]">
+                    <Documentation />
+                  </div>
+                )}
+              </div>
+            )}
 
             {activeTab === 'tree' && (
               <JsonTreeView data={parsedData} rawText={jsonText} />
@@ -413,29 +470,25 @@ export default function App() {
               <JsonDiffView leftText={jsonText} onLeftTextChange={setJsonText} />
             )}
           </main>
-          
-          {!isFullscreen && (
-            <Footer
-              onOpenTab={(tab) => {
-                setFooterTab(tab);
-                setIsFooterOpen(true);
-              }}
-            />
-          )}
-        </div>
+        ) : (
+          <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            {activeRoute === 'about' && <AboutPage onNavigate={navigateTo} />}
+            {activeRoute === 'privacy' && <PrivacyPage onNavigate={navigateTo} />}
+            {activeRoute === 'terms' && <TermsPage onNavigate={navigateTo} />}
+            {activeRoute === 'contact' && <ContactPage />}
+          </main>
+        )}
+
+        {!isFullscreen && (
+          <Footer activeRoute={activeRoute} onNavigate={navigateTo} />
+        )}
+      </div>
 
       {/* Shareable Link Modal */}
       <ShareModal
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
         jsonText={jsonText}
-      />
-
-      {/* Footer Details Modal */}
-      <FooterModal
-        isOpen={isFooterOpen}
-        onClose={() => setIsFooterOpen(false)}
-        initialTab={footerTab}
       />
 
       {/* Multi-Format Converter Modal */}
@@ -446,7 +499,7 @@ export default function App() {
         parsedData={parsedData}
         onImportConvertedJson={(jsonStr) => {
           setJsonText(jsonStr);
-          setActiveTab('editor');
+          handleSelectWorkspaceTab('editor');
         }}
       />
     </div>
