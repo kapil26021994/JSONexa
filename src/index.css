@@ -13,11 +13,37 @@
     font-family: var(--font-sans);
     background-color: #FAF8F5;
     color: #18181B;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
   }
 
   html.dark {
     background-color: #121214;
     color: #FAFAFA;
+  }
+
+  body {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+
+  /* Prevent iOS automatic input zoom & screen jumping on focus */
+  @media screen and (max-width: 768px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
   }
 
   h1, h2, h3, h4, .font-display {

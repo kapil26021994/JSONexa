@@ -170,7 +170,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
   const handleJumpToError = () => {
     if (!validationResult.line || !validationResult.column) return;
 
-    if (editorRef.current && !hasMonacoError) {
+    if (editorRef.current && !hasMonacoError && !isMobile) {
       const pos = {
         lineNumber: validationResult.line,
         column: validationResult.column,
@@ -361,7 +361,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
               setIsSuggestionsOpen(false);
             }}
             placeholder="Pick from Quick Queries or type path (e.g. $..price, $.items[*].name)"
-            className="w-full bg-[#FFFFFF] dark:bg-[#18181B] border border-[#DDD6CA] dark:border-[#3F3F46] rounded-lg pl-8 pr-7 py-1 text-xs font-mono text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] dark:placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D]"
+            className="w-full bg-[#FFFFFF] dark:bg-[#18181B] border border-[#DDD6CA] dark:border-[#3F3F46] rounded-lg pl-8 pr-7 py-1 text-base md:text-xs font-mono text-[#18181B] dark:text-[#FAFAFA] placeholder:text-xs placeholder:text-[#71717A] dark:placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D]"
             spellCheck={false}
           />
           {jsonPathQuery && (
@@ -497,17 +497,20 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
       )}
 
       {/* Editor & Side-by-Side Extracted Output Container */}
-      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-y-auto md:overflow-hidden">
         {/* Editor Main Canvas */}
-        <div className={`relative flex-1 min-w-0 ${showResultsPanel ? 'min-h-[180px] md:min-h-0' : 'h-full min-h-0'}`}>
-          {hasMonacoError ? (
+        <div className={`relative flex-1 min-w-0 ${showResultsPanel ? 'min-h-[160px] md:min-h-0' : 'h-full min-h-0'}`}>
+          {hasMonacoError || isMobile ? (
             <textarea
               ref={textareaRef}
               value={value}
               onChange={(e) => onChange(e.target.value)}
               readOnly={readOnly}
               placeholder="Paste or type JSON data here..."
-              className="w-full h-full p-3 sm:p-4 font-mono text-xs bg-[#FFFFFF] dark:bg-[#18181B] text-[#18181B] dark:text-[#FAFAFA] border-none outline-none resize-none focus:ring-0 leading-relaxed"
+              aria-label="JSON Editor"
+              autoCorrect="off"
+              autoCapitalize="none"
+              className="w-full h-full p-3 sm:p-4 font-mono text-[16px] md:text-xs bg-[#FFFFFF] dark:bg-[#18181B] text-[#18181B] dark:text-[#FAFAFA] placeholder:text-xs placeholder:text-[#71717A] border-none outline-none resize-none focus:ring-0 leading-relaxed touch-pan-y overscroll-contain"
               spellCheck={false}
             />
           ) : (
@@ -555,8 +558,8 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
             />
           )}
 
-          {/* Clean Empty Placeholder Overlay */}
-          {(!value || !value.trim()) && (
+          {/* Clean Empty Placeholder Overlay (Desktop Monaco) */}
+          {!isMobile && !hasMonacoError && (!value || !value.trim()) && (
             <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-center p-6 select-none z-10">
               <p className="text-xs font-mono text-[#52525B] dark:text-[#A1A1AA] opacity-85">
                 Paste or type JSON data here, or drag &amp; drop a .json file
@@ -588,7 +591,7 @@ export const JsonEditor: React.FC<JsonEditorProps> = ({
             fallbackCount={fallbackSuggestion?.count}
             onSelectQuery={(q) => setJsonPathQuery(q)}
             onClose={() => setIsResultsDismissed(true)}
-            className="h-48 md:h-full md:w-[44%] lg:w-[42%] shrink-0 border-t md:border-t-0 md:border-l border-[#E4DFD5] dark:border-[#323238] z-10"
+            className="h-44 md:h-full md:w-[44%] lg:w-[42%] shrink-0 border-t md:border-t-0 md:border-l border-[#E4DFD5] dark:border-[#323238] z-10"
           />
         )}
       </div>

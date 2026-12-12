@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { ActiveTab, ThemeMode } from '../types/json';
 import { LanguageCode, getTranslation } from '../utils/i18n';
+import { AnimatedLogo } from './AnimatedLogo';
 import {
-  FileCode2,
   Code2,
   Network,
   GitCompare,
@@ -101,21 +101,20 @@ export const Header: React.FC<HeaderProps> = ({
         />
 
         {/* MOBILE VIEW (Screens < md) */}
-        <div className="flex flex-col md:hidden gap-2.5 py-1">
+        <div className="flex flex-col md:hidden gap-1.5 py-0.5">
           {/* Row 1: Brand Logo & Utilities (Theme, Fullscreen, More) */}
           <div className="flex items-center justify-between gap-2">
             {/* Brand Logo */}
             <button
               onClick={() => {
                 setActiveTab('editor');
+                setIsMobileMenuOpen(false);
                 const container = document.getElementById('editor-page-container');
                 if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="flex items-center gap-2 focus:outline-none cursor-pointer shrink-0"
+              className="flex items-center gap-2 focus:outline-none cursor-pointer shrink-0 group"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#C81E3D] dark:bg-[#E11D48] text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                <FileCode2 className="w-4 h-4" />
-              </div>
+              <AnimatedLogo size={32} className="w-8 h-8 min-w-[32px] min-h-[32px] shrink-0" />
               <span className="font-display font-extrabold text-base tracking-tight text-[#18181B] dark:text-[#FAFAFA]">
                 JSON<span className="text-[#C81E3D] dark:text-[#FB7185]">exa</span>
               </span>
@@ -169,10 +168,11 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Row 2: Prominent Mobile View Navigation Tabs */}
-          <nav className="grid grid-cols-3 gap-1 bg-[#F3EFE8] dark:bg-[#27272A] p-1 rounded-xl border border-[#E4DFD5] dark:border-[#3F3F46]">
+          <nav className="grid grid-cols-3 gap-1 bg-[#F3EFE8] dark:bg-[#27272A] p-0.5 rounded-xl border border-[#E4DFD5] dark:border-[#3F3F46]">
             <button
               onClick={() => {
                 setActiveTab('editor');
+                setIsMobileMenuOpen(false);
                 const container = document.getElementById('editor-page-container');
                 if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -187,7 +187,10 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('tree')}
+              onClick={() => {
+                setActiveTab('tree');
+                setIsMobileMenuOpen(false);
+              }}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 isWorkspaceView && activeTab === 'tree'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
@@ -199,7 +202,10 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('diff')}
+              onClick={() => {
+                setActiveTab('diff');
+                setIsMobileMenuOpen(false);
+              }}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 isWorkspaceView && activeTab === 'diff'
                   ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
@@ -212,7 +218,7 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Row 3: Touch-Optimized Action Bar with Visible Horizontal Scroll */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 mobile-action-scroll">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 mobile-action-scroll">
             <button
               onClick={onFormat}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 shadow-xs min-h-[36px] cursor-pointer transition-colors border ${
@@ -410,9 +416,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             className="flex items-center gap-2 text-left group focus:outline-none cursor-pointer shrink-0 mr-1"
           >
-            <div className="w-7.5 h-7.5 rounded-lg bg-[#C81E3D] dark:bg-[#E11D48] text-white flex items-center justify-center font-bold text-base shadow-xs group-hover:scale-105 transition-transform">
-              <FileCode2 className="w-4 h-4" />
-            </div>
+            <AnimatedLogo size={32} className="w-8 h-8 min-w-[32px] min-h-[32px] shrink-0" />
             <span className="font-display font-extrabold text-base tracking-tight text-[#18181B] dark:text-[#FAFAFA]">
               JSON<span className="text-[#C81E3D] dark:text-[#FB7185]">exa</span>
             </span>

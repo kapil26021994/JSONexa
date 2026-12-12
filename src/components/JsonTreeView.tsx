@@ -92,7 +92,7 @@ const TreeNodeItem: React.FC<TreeNodeItemProps> = React.memo(({
     <div className="select-text font-mono text-xs my-0.5">
       <div
         style={{ paddingLeft: isMobile ? `${depth * 10}px` : `${depth * 16}px` }}
-        className="group flex items-center justify-between py-1 px-1.5 sm:px-2 rounded-md hover:bg-[#FAF8F5] dark:hover:bg-[#222226] transition-colors gap-2"
+        className="group flex flex-wrap sm:flex-nowrap items-center justify-between py-1 px-1.5 sm:px-2 rounded-md hover:bg-[#FAF8F5] dark:hover:bg-[#222226] transition-colors gap-1.5 sm:gap-2"
       >
         <div className="flex items-center gap-1.5 overflow-hidden text-ellipsis whitespace-nowrap min-w-0">
           {/* Expand/Collapse Toggle */}
@@ -354,7 +354,7 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({ data, rawText }) => 
                   ? 'Filter keys or values...'
                   : 'Click any suggestion below or type JSONPath (e.g. $..id)'
               }
-              className={`w-full bg-[#FFFFFF] dark:bg-[#18181B] border border-[#DDD6CA] dark:border-[#3F3F46] rounded-lg pl-8 pr-7 py-1.5 sm:py-1 text-xs text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] min-h-[34px] sm:min-h-0 ${
+              className={`w-full bg-[#FFFFFF] dark:bg-[#18181B] border border-[#DDD6CA] dark:border-[#3F3F46] rounded-lg pl-8 pr-7 py-1.5 sm:py-1 text-base md:text-xs text-[#18181B] dark:text-[#FAFAFA] placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-[#C81E3D] min-h-[34px] sm:min-h-0 ${
                 queryMode === 'jsonpath' ? 'font-mono' : ''
               }`}
               id={queryMode === 'filter' ? 'tree-filter-input' : 'tree-jsonpath-input'}

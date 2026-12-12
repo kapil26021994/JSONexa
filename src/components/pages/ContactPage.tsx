@@ -226,7 +226,7 @@ export const ContactPage: React.FC = () => {
                       if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: undefined }));
                     }}
                     placeholder="Enter your full name"
-                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors ${
+                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-base md:text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors ${
                       formErrors.name ? 'border-[#C81E3D] dark:border-[#FB7185]' : 'border-[#DDD6CA] dark:border-[#3F3F46]'
                     }`}
                   />
@@ -256,7 +256,7 @@ export const ContactPage: React.FC = () => {
                         if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: undefined }));
                       }}
                       placeholder="you@example.com"
-                      className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors ${
+                      className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-base md:text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors ${
                         formErrors.email ? 'border-[#C81E3D] dark:border-[#FB7185]' : 'border-[#DDD6CA] dark:border-[#3F3F46]'
                       }`}
                     />
@@ -284,7 +284,7 @@ export const ContactPage: React.FC = () => {
                         if (formErrors.mobile) setFormErrors((prev) => ({ ...prev, mobile: undefined }));
                       }}
                       placeholder="+91 98765 43210"
-                      className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors ${
+                      className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-base md:text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors ${
                         formErrors.mobile ? 'border-[#C81E3D] dark:border-[#FB7185]' : 'border-[#DDD6CA] dark:border-[#3F3F46]'
                       }`}
                     />
@@ -312,7 +312,7 @@ export const ContactPage: React.FC = () => {
                     if (formErrors.message) setFormErrors((prev) => ({ ...prev, message: undefined }));
                   }}
                   placeholder="Write your message, feedback, or issue details..."
-                  className={`w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors resize-none ${
+                  className={`w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#222226] border text-base md:text-sm text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] transition-colors resize-none ${
                     formErrors.message ? 'border-[#C81E3D] dark:border-[#FB7185]' : 'border-[#DDD6CA] dark:border-[#3F3F46]'
                   }`}
                 />

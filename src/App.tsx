@@ -368,22 +368,43 @@ export default function App() {
       }
     };
     const handleContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isMobileInput =
+        window.innerWidth < 768 &&
+        target !== null &&
+        (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT');
+      if (isMobileInput) return;
+
       e.preventDefault();
       e.stopPropagation();
+    };
+
+    const handleFocusOut = (e: FocusEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'TEXTAREA' ||
+          target.tagName === 'INPUT' ||
+          target.tagName === 'SELECT')
+      ) {
+        window.scrollTo({ top: 0, left: 0 });
+      }
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     window.addEventListener('keydown', handleKeyDown, true);
     document.addEventListener('contextmenu', handleContextMenu, true);
+    window.addEventListener('focusout', handleFocusOut);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       window.removeEventListener('keydown', handleKeyDown, true);
       document.removeEventListener('contextmenu', handleContextMenu, true);
+      window.removeEventListener('focusout', handleFocusOut);
     };
   }, [handleToggleFullscreen]);
 
   return (
-    <div className={`flex flex-col bg-[#FAF8F5] dark:bg-[#121214] text-[#18181B] dark:text-[#FAFAFA] font-sans antialiased ${isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen overflow-hidden' : 'h-screen w-screen overflow-hidden'}`}>
+    <div className={`flex flex-col bg-[#FAF8F5] dark:bg-[#121214] text-[#18181B] dark:text-[#FAFAFA] font-sans antialiased ${isFullscreen ? 'fixed inset-0 z-50 h-dvh w-screen overflow-hidden' : 'h-dvh w-screen overflow-hidden'}`}>
       {/* Single Consolidated Header containing Brand Navigation, Languages & Action Controls */}
       <Header
         theme={theme}
@@ -429,7 +450,7 @@ export default function App() {
                 id="editor-page-container"
               >
                 {/* 1st Page JSON Editor Canvas */}
-                <div className={`${isFullscreen ? 'h-full flex-1' : 'h-[calc(100%-3.75rem)] sm:h-[calc(100%-2.25rem)] min-h-[340px]'} shrink-0 relative z-30 transition-all duration-200`}>
+                <div className={`${isFullscreen ? 'h-full flex-1' : 'h-[54dvh] min-h-[260px] md:h-[calc(100%-2.25rem)] md:min-h-[340px]'} shrink-0 relative z-30 transition-all duration-200`}>
                   <JsonEditor
                     value={jsonText}
                     onChange={setJsonText}

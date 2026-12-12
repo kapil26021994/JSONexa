@@ -15,8 +15,8 @@ const FOOTER_LINKS: { route: PageRoute; label: string; id?: string }[] = [
 
 export const Footer: React.FC<FooterProps> = ({ activeRoute, onNavigate }) => {
   return (
-    <footer className="bg-[#F3EFE8] dark:bg-[#222226] border-t border-[#E4DFD5] dark:border-[#323238] px-4 py-3 text-xs text-[#52525B] dark:text-[#A1A1AA] flex items-center justify-center select-none transition-colors z-30 shrink-0">
-      <nav aria-label="Footer Navigation" className="flex flex-wrap items-center justify-center gap-6">
+    <footer className="bg-[#F3EFE8] dark:bg-[#222226] border-t border-[#E4DFD5] dark:border-[#323238] px-3 sm:px-4 py-2 sm:py-3 text-xs text-[#52525B] dark:text-[#A1A1AA] flex items-center justify-center select-none transition-colors z-30 shrink-0">
+      <nav aria-label="Footer Navigation" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:gap-6">
         {FOOTER_LINKS.map(({ route, label, id }) => {
           const isActive = activeRoute === route;
           return (

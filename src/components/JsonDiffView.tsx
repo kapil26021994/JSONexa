@@ -163,7 +163,7 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
   }, [diffResult.differences, filter, searchQuery]);
 
   return (
-    <div className="flex flex-col h-full bg-[#FFFFFF] dark:bg-[#18181B] text-[#18181B] dark:text-[#FAFAFA] transition-colors">
+    <div className="flex flex-col h-full overflow-y-auto md:overflow-hidden bg-[#FFFFFF] dark:bg-[#18181B] text-[#18181B] dark:text-[#FAFAFA] transition-colors">
       {/* Diff Header Controls */}
       <div className="p-2.5 sm:p-3 border-b border-[#E4DFD5] dark:border-[#323238] bg-[#F3EFE8] dark:bg-[#222226] flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 font-display font-semibold text-sm">
@@ -224,7 +224,7 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
       </div>
 
       {/* Side-by-side Editors Pane */}
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 p-2.5 sm:p-3 overflow-hidden min-h-0">
+      <div className="md:flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 p-2.5 sm:p-3 md:overflow-hidden min-h-0">
         {/* Left Side JSON */}
         <div className={`flex-col h-full min-h-0 ${mobilePane === 'right' ? 'hidden md:flex' : 'flex'}`}>
           <div className="flex items-center justify-between mb-1.5 gap-2">
@@ -258,7 +258,7 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
           <textarea
             value={leftText}
             onChange={(e) => onLeftTextChange?.(e.target.value)}
-            className="flex-1 p-3 rounded-xl border border-[#DDD6CA] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#121214] font-mono text-xs text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] resize-none leading-relaxed min-h-[140px]"
+            className="flex-1 p-3 rounded-xl border border-[#DDD6CA] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#121214] font-mono text-sm md:text-xs text-[#18181B] dark:text-[#FAFAFA] placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-[#C81E3D] resize-none leading-relaxed min-h-[170px] md:min-h-0"
             placeholder="Paste or type left JSON string here..."
             id="diff-left-textarea"
             spellCheck={false}
@@ -298,7 +298,7 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
           <textarea
             value={rightText}
             onChange={(e) => setRightText(e.target.value)}
-            className="flex-1 p-3 rounded-xl border border-[#DDD6CA] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#121214] font-mono text-xs text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] resize-none leading-relaxed min-h-[140px]"
+            className="flex-1 p-3 rounded-xl border border-[#DDD6CA] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#121214] font-mono text-sm md:text-xs text-[#18181B] dark:text-[#FAFAFA] placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-[#C81E3D] resize-none leading-relaxed min-h-[170px] md:min-h-0"
             placeholder="Paste or type a second JSON string here to compare against current editor content..."
             id="diff-right-textarea"
             spellCheck={false}
@@ -333,14 +333,14 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search paths or values..."
-            className="w-full pl-8 pr-3 py-1.5 sm:py-1 rounded-lg border border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FFFFFF] dark:bg-[#18181B] text-xs text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#C81E3D]"
+            className="w-full pl-8 pr-3 py-1.5 sm:py-1 rounded-lg border border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FFFFFF] dark:bg-[#18181B] text-base md:text-xs text-[#18181B] dark:text-[#FAFAFA] placeholder:text-xs focus:outline-none focus:ring-1 focus:ring-[#C81E3D]"
             id="diff-search-input"
           />
         </div>
       </div>
 
       {/* Differences Breakdown List */}
-      <div className="border-t border-[#E4DFD5] dark:border-[#323238] p-2.5 sm:p-3 max-h-56 sm:max-h-52 overflow-auto bg-[#FAF8F5] dark:bg-[#121214]">
+      <div className="border-t border-[#E4DFD5] dark:border-[#323238] p-2.5 sm:p-3 md:max-h-52 md:overflow-auto bg-[#FAF8F5] dark:bg-[#121214]">
         {diffResult.error ? (
           <div className="flex flex-col gap-2 text-xs text-[#9F1239] dark:text-[#FECDD3] p-2.5 rounded-lg bg-[#FFF1F2] dark:bg-[#3B0D18] border border-[#FECDD3] dark:border-[#881337]">
             <div className="flex items-start gap-2">
