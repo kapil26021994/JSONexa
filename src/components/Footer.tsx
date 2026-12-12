@@ -7,31 +7,32 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onOpenTab }) => {
   return (
-    <footer className="bg-neutral-50 dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800 px-4 py-3 text-xs text-neutral-500 dark:text-neutral-400 flex items-center justify-center select-none transition-colors z-30">
+    <footer className="bg-[#F3EFE8] dark:bg-[#222226] border-t border-[#E4DFD5] dark:border-[#323238] px-4 py-3 text-xs text-[#52525B] dark:text-[#A1A1AA] flex items-center justify-center select-none transition-colors z-30">
       <div className="flex flex-wrap justify-center gap-6">
         <button
           onClick={() => onOpenTab('about')}
-          className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+          className="font-medium hover:text-[#C81E3D] dark:hover:text-[#FB7185] transition-colors cursor-pointer"
         >
           About
         </button>
         <button
           onClick={() => onOpenTab('privacy')}
-          className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+          className="font-medium hover:text-[#C81E3D] dark:hover:text-[#FB7185] transition-colors cursor-pointer"
         >
           Privacy Policy
         </button>
         <button
           onClick={() => onOpenTab('terms')}
-          className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+          className="font-medium hover:text-[#C81E3D] dark:hover:text-[#FB7185] transition-colors cursor-pointer"
         >
-          Terms & Conditions
+          Terms &amp; Conditions
         </button>
         <button
           onClick={() => onOpenTab('contact')}
-          className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+          className="font-medium hover:text-[#C81E3D] dark:hover:text-[#FB7185] transition-colors cursor-pointer"
+          id="footer-contact-us-btn"
         >
-          Contact
+          Contact Us
         </button>
       </div>
     </footer>

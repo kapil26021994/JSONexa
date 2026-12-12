@@ -1,7 +1,5 @@
-# robots.txt for JSONPilot
+# robots.txt for JSONexa
 User-agent: *
 Allow: /
 
-# Directives
-Sitemap: https://jsonpilot.dev/sitemap.xml
-Host: https://jsonpilot.dev
+Sitemap: /sitemap.xml

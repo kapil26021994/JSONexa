@@ -1,6 +1,6 @@
 {
   "name": "JSONexa",
-  "description": "Fast, privacy-first SEO-optimized JSON developer toolkit for formatting, validating, minifying, inspecting, and generating JSON-LD Schema structured data.",
+  "description": "Format, validate with line pointers, auto-repair, query with JSONPath, diff, and convert JSON to CSV, YAML, or XML locally in your browser with JSONexa.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

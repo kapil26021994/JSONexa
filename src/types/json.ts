@@ -32,12 +32,22 @@ export interface HealthReport {
   scannedNodesCount: number;
 }
 
+export interface ErrorSnippet {
+  lineNumber: number;
+  lineText: string;
+  pointerOffset: number;
+  offendingChar: string;
+  clippedStart?: boolean;
+  clippedEnd?: boolean;
+}
+
 export interface ValidationResult {
   isValid: boolean;
   error: string | null;
   line?: number;
   column?: number;
   position?: number;
+  snippet?: ErrorSnippet;
   repairedText?: string;
   canBeRepaired?: boolean;
 }

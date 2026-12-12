@@ -37,6 +37,17 @@ export default function App() {
   // Core JSON Text State - starts empty without default sample data
   const [jsonText, setJsonText] = useState<string>('');
 
+  // Sync canonical & OpenGraph URLs dynamically for the active SPA origin
+  useEffect(() => {
+    const currentUrl = window.location.origin + window.location.pathname;
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    const twitterUrl = document.querySelector('meta[name="twitter:url"]');
+    if (canonical) canonical.setAttribute('href', currentUrl);
+    if (ogUrl) ogUrl.setAttribute('content', currentUrl);
+    if (twitterUrl) twitterUrl.setAttribute('content', currentUrl);
+  }, []);
+
   // Automatically parse encoded JSON from URL hash if shared via permalink
   useEffect(() => {
     if (window.location.hash.startsWith('#json=')) {
@@ -58,6 +69,7 @@ export default function App() {
   const [executionTimeMs, setExecutionTimeMs] = useState(0.5);
   const [displayMode, setDisplayMode] = useState<'standard' | 'compact'>('standard');
   const [activeAction, setActiveAction] = useState<'format' | 'minify' | 'repair'>('format');
+  const [jumpToErrorTrigger, setJumpToErrorTrigger] = useState(0);
 
   // Compute validation result and execution speed
   const validationResult: ValidationResult = useMemo(() => {
@@ -111,13 +123,21 @@ export default function App() {
   }, [displayMode, validationResult.isValid, parsedData, indent]);
 
   const handleRepair = useCallback(() => {
+    if (!jsonText.trim()) return;
     const start = performance.now();
     const cleaned = repairJsonText(jsonText);
     const formatted = formatJson(cleaned, indent);
-    setJsonText(formatted.formattedText);
+    if (!formatted.error) {
+      setJsonText(formatted.formattedText);
+      setActiveAction('repair');
+    } else if (cleaned && cleaned !== jsonText) {
+      setJsonText(cleaned);
+      setJumpToErrorTrigger((n) => n + 1);
+    } else {
+      setJumpToErrorTrigger((n) => n + 1);
+    }
     setExecutionTimeMs(performance.now() - start);
     setDisplayMode('standard');
-    setActiveAction('repair');
     setActiveTab('editor');
   }, [jsonText, indent]);
 
@@ -181,30 +201,30 @@ export default function App() {
         @page { margin: 1.5cm; }
       }
       body {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         padding: 2rem;
-        color: #111827;
-        background: #ffffff;
+        color: #18181B;
+        background: #FAF8F5;
       }
       .header {
-        border-bottom: 2px solid #e5e7eb;
+        border-bottom: 2px solid #E4DFD5;
         padding-bottom: 0.75rem;
         margin-bottom: 1.5rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
       }
-      .title { font-size: 1.25rem; font-weight: 700; color: #4f46e5; font-family: sans-serif; }
-      .meta { font-size: 0.75rem; color: #6b7280; font-family: sans-serif; }
+      .title { font-size: 1.25rem; font-weight: 700; color: #C81E3D; font-family: "Bricolage Grotesque", sans-serif; }
+      .meta { font-size: 0.75rem; color: #52525B; font-family: "DM Sans", sans-serif; }
       pre {
         white-space: pre-wrap;
         word-break: break-all;
         font-size: 0.875rem;
         line-height: 1.6;
-        background: #f9fafb;
+        background: #FFFFFF;
         padding: 1.25rem;
         border-radius: 0.5rem;
-        border: 1px solid #e5e7eb;
+        border: 1px solid #E4DFD5;
       }
     </style>
   </head>
@@ -264,21 +284,52 @@ export default function App() {
       setIsFullscreen(!!document.fullscreenElement);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      const code = e.code;
+      const isDevToolsShortcut =
+        e.key === 'F12' ||
+        code === 'F12' ||
+        ((e.ctrlKey || e.metaKey) &&
+          e.shiftKey &&
+          (['i', 'j', 'c', 'k', 'e'].includes(key) ||
+            ['KeyI', 'KeyJ', 'KeyC', 'KeyK', 'KeyE'].includes(code))) ||
+        (e.metaKey &&
+          e.altKey &&
+          (['i', 'j', 'c', 'u'].includes(key) ||
+            ['KeyI', 'KeyJ', 'KeyC', 'KeyU'].includes(code))) ||
+        ((e.ctrlKey || e.metaKey) &&
+          !e.shiftKey &&
+          !e.altKey &&
+          (key === 'u' || code === 'KeyU'));
+
+      if (isDevToolsShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
       if (e.key === 'F11') {
         e.preventDefault();
         handleToggleFullscreen();
       }
     };
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
     document.addEventListener('fullscreenchange', handleFullscreenChange);
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    document.addEventListener('contextmenu', handleContextMenu, true);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
+      document.removeEventListener('contextmenu', handleContextMenu, true);
     };
   }, [handleToggleFullscreen]);
 
   return (
-    <div className={`flex flex-col bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-sans antialiased ${isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen overflow-hidden' : 'h-screen w-screen overflow-hidden'}`}>
+    <div className={`flex flex-col bg-[#FAF8F5] dark:bg-[#121214] text-[#18181B] dark:text-[#FAFAFA] font-sans antialiased ${isFullscreen ? 'fixed inset-0 z-50 h-screen w-screen overflow-hidden' : 'h-screen w-screen overflow-hidden'}`}>
       {/* Single Consolidated Header containing Brand Navigation, Languages & Action Controls */}
       <Header
         theme={theme}
@@ -298,6 +349,10 @@ export default function App() {
         onDownload={handleDownload}
         onOpenConvert={() => setIsConvertOpen(true)}
         onOpenShare={() => setIsShareOpen(true)}
+        onOpenContact={() => {
+          setFooterTab('contact');
+          setIsFooterOpen(true);
+        }}
         onExportCsv={handleExportCsv}
         onFileUpload={handleFileUpload}
         onClear={handleClear}
@@ -316,8 +371,8 @@ export default function App() {
               className="h-full w-full overflow-y-auto flex flex-col scroll-smooth"
               id="editor-page-container"
             >
-              {/* 1st Page JSON Editor Canvas - Reduced Format Section Height */}
-              <div className={`${isFullscreen ? 'h-full flex-1' : 'flex-1 min-h-[300px] h-[55vh] sm:h-[60vh]'} shrink-0 relative transition-all duration-200`}>
+              {/* 1st Page JSON Editor Canvas */}
+              <div className={`${isFullscreen ? 'h-full flex-1' : 'h-[calc(100%-3.75rem)] sm:h-[calc(100%-2.25rem)] min-h-[340px]'} shrink-0 relative z-30 transition-all duration-200`}>
                 <JsonEditor
                   value={jsonText}
                   onChange={setJsonText}
@@ -326,6 +381,7 @@ export default function App() {
                   onFormat={handleFormat}
                   onRepair={handleRepair}
                   onFileUpload={handleFileUpload}
+                  jumpToErrorTrigger={jumpToErrorTrigger}
                 />
               </div>
 
@@ -338,10 +394,11 @@ export default function App() {
                 displayMode={displayMode}
                 onToggleDisplayMode={handleToggleDisplayMode}
                 isValid={validationResult.isValid}
+                onJumpToError={() => setJumpToErrorTrigger((n) => n + 1)}
               />
               
               {!isFullscreen && (
-                <div className="shrink-0 bg-white dark:bg-neutral-950">
+                <div className="shrink-0 bg-[#FAF8F5] dark:bg-[#121214]">
                   <Documentation />
                 </div>
               )}

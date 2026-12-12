@@ -97,40 +97,39 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+      <div className="bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4DFD5] dark:border-[#323238] rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E4DFD5] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#222226]">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-xl bg-[#FFF1F2] dark:bg-[#3B0D18] text-[#C81E3D] dark:text-[#FB7185] border border-[#FECDD3] dark:border-[#881337]">
               <FileCode className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-neutral-900 dark:text-neutral-100">
+              <h3 className="font-display font-bold text-base text-[#18181B] dark:text-[#FAFAFA]">
                 Multi-Format Converter
               </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Convert JSON to YAML, XML, CSV, Base64 & vice versa
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+                Convert JSON to YAML, XML, CSV, Base64 &amp; vice versa
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA] rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Format Selector Tabs */}
-        <div className="p-3 sm:p-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-950/50 flex flex-wrap gap-1.5 sm:gap-2">
+        <div className="p-3 sm:p-4 border-b border-[#E4DFD5] dark:border-[#323238] bg-[#F3EFE8] dark:bg-[#1E1E22] flex flex-wrap gap-1.5 sm:gap-2">
           <button
             onClick={() => setFormat('yaml')}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all border ${
               format === 'yaml'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-indigo-400'
+                ? 'bg-[#C81E3D] dark:bg-[#E11D48] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] hover:border-[#C81E3D] dark:hover:border-[#FB7185]'
             }`}
           >
             <Code className="w-3.5 h-3.5" />
@@ -139,10 +138,10 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
 
           <button
             onClick={() => setFormat('xml')}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all border ${
               format === 'xml'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-indigo-400'
+                ? 'bg-[#C81E3D] dark:bg-[#E11D48] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] hover:border-[#C81E3D] dark:hover:border-[#FB7185]'
             }`}
           >
             <Code className="w-3.5 h-3.5" />
@@ -151,10 +150,10 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
 
           <button
             onClick={() => setFormat('csv')}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all border ${
               format === 'csv'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-emerald-400'
+                ? 'bg-[#15803D] text-white border-[#15803D] shadow-xs'
+                : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] hover:border-[#15803D] dark:hover:border-[#34D399]'
             }`}
           >
             <Database className="w-3.5 h-3.5" />
@@ -163,10 +162,10 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
 
           <button
             onClick={() => setFormat('base64')}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all border ${
               format === 'base64'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-indigo-400'
+                ? 'bg-[#C81E3D] dark:bg-[#E11D48] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] hover:border-[#C81E3D] dark:hover:border-[#FB7185]'
             }`}
           >
             <Binary className="w-3.5 h-3.5" />
@@ -175,10 +174,10 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
 
           <button
             onClick={() => setFormat('b64tojson')}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all border ${
               format === 'b64tojson'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-amber-400'
+                ? 'bg-[#D97706] text-white border-[#D97706] shadow-xs'
+                : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] hover:border-[#D97706] dark:hover:border-[#FBBF24]'
             }`}
           >
             <Binary className="w-3.5 h-3.5" />
@@ -190,7 +189,7 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-3 flex-1">
           {format === 'b64tojson' && (
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+              <label className="block text-xs font-semibold text-[#18181B] dark:text-[#FAFAFA] mb-1">
                 Paste Base64 Encoded String:
               </label>
               <textarea
@@ -198,26 +197,26 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
                 onChange={(e) => setB64Input(e.target.value)}
                 placeholder="Paste encoded Base64 string here..."
                 rows={3}
-                className="w-full p-2.5 text-xs font-mono bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full p-2.5 text-xs font-mono bg-[#FAF8F5] dark:bg-[#121214] text-[#18181B] dark:text-[#FAFAFA] border border-[#DDD6CA] dark:border-[#323238] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D97706]"
               />
             </div>
           )}
 
           {errorMsg ? (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-medium">
+            <div className="p-3 rounded-xl bg-[#FFF1F2] dark:bg-[#3B0D18] border border-[#FECDD3] dark:border-[#881337] text-[#C81E3D] dark:text-[#FDA4AF] text-xs font-medium">
               {errorMsg}
             </div>
           ) : (
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+                <span className="text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA]">
                   Converted Output ({format.toUpperCase()}):
                 </span>
-                <span className="text-[11px] text-neutral-400 font-mono">
+                <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] font-mono tabular-nums">
                   {convertedOutput.length} characters
                 </span>
               </div>
-              <pre className="p-3.5 rounded-xl bg-neutral-900 text-neutral-100 text-xs font-mono overflow-x-auto max-h-64 border border-neutral-800 whitespace-pre-wrap break-all leading-relaxed">
+              <pre className="p-3.5 rounded-xl bg-[#18181B] text-[#FAFAFA] text-xs font-mono overflow-x-auto max-h-64 border border-[#323238] whitespace-pre-wrap break-all leading-relaxed">
                 {convertedOutput || '// Output will appear here'}
               </pre>
             </div>
@@ -225,12 +224,12 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-[#E4DFD5] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#222226]">
           {format === 'b64tojson' && (
             <button
               onClick={handleImportDecoded}
               disabled={!convertedOutput || !!errorMsg}
-              className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 bg-[#D97706] hover:bg-[#B45309] disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
             >
               Load into Editor
             </button>
@@ -240,7 +239,7 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
             <button
               onClick={handleDownload}
               disabled={!convertedOutput || !!errorMsg}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download</span>
@@ -249,14 +248,13 @@ export const ConvertModal: React.FC<ConvertModalProps> = ({
             <button
               onClick={handleCopy}
               disabled={!convertedOutput || !!errorMsg}
-              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 bg-[#C81E3D] hover:bg-[#A81631] dark:bg-[#E11D48] dark:hover:bg-[#BE123C] disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer shadow-xs"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied!' : 'Copy Result'}</span>
             </button>
           </div>
         </div>
-
       </div>
     </div>
   );

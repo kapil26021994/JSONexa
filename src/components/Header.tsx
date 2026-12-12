@@ -1,19 +1,11 @@
 import React, { useState, useRef } from 'react';
-import { ActiveTab, IndentOption, ThemeMode } from '../types/json';
+import { ActiveTab, ThemeMode } from '../types/json';
 import { LanguageCode, getTranslation } from '../utils/i18n';
-import { 
-  Lock, 
-  HelpCircle, 
+import {
   FileCode2,
   Code2,
   Network,
-  Search,
   GitCompare,
-  BarChart2,
-  ShieldCheck,
-  BookOpen,
-  CheckCircle2,
-  AlertTriangle,
   Maximize2,
   Minimize2,
   AlignLeft,
@@ -26,12 +18,10 @@ import {
   FileCode,
   FileSpreadsheet,
   Trash2,
-  ChevronDown,
-  Sparkles,
   Sun,
   Moon,
-  Laptop,
-  MoreHorizontal
+  MoreHorizontal,
+  MessageSquare
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -54,6 +44,7 @@ interface HeaderProps {
   onDownload: () => void;
   onOpenConvert?: () => void;
   onOpenShare?: () => void;
+  onOpenContact?: () => void;
   onExportCsv?: () => void;
   onFileUpload: (file: File) => void;
   onLoadSample?: (content: string) => void;
@@ -65,14 +56,11 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  theme,
   setTheme,
   effectiveTheme = 'dark',
   activeTab,
   setActiveTab,
   lang,
-  setLang,
-  isValid = true,
   isFullscreen = false,
   onToggleFullscreen,
   onFormat,
@@ -81,17 +69,14 @@ export const Header: React.FC<HeaderProps> = ({
   onCopy,
   onDownload,
   onOpenConvert,
-  onOpenShare,
+  onOpenContact,
   onExportCsv,
   onFileUpload,
-  onLoadSample,
   onClear,
   isCopied = false,
   canBeRepaired = false,
-  displayMode = 'standard',
   activeAction = 'format',
 }) => {
-  const [isSamplesOpen, setIsSamplesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const t = (key: string) => getTranslation(lang, key);
@@ -105,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-4 py-1.5 transition-colors">
+    <header className="border-b border-[#E4DFD5] dark:border-[#2E2E35] bg-[#FFFFFF]/95 dark:bg-[#18181B]/95 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-4 py-1.5 transition-colors">
       <div className="w-full">
         {/* Hidden File Input for Mobile & Desktop */}
         <input
@@ -121,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Row 1: Brand Logo & Utilities (Theme, Fullscreen, More) */}
           <div className="flex items-center justify-between gap-2">
             {/* Brand Logo */}
-            <button 
+            <button
               onClick={() => {
                 setActiveTab('editor');
                 const container = document.getElementById('editor-page-container');
@@ -129,38 +114,55 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className="flex items-center gap-2 focus:outline-none cursor-pointer shrink-0"
             >
-              <div className="w-8 h-8 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-[#C81E3D] dark:bg-[#E11D48] text-white flex items-center justify-center font-bold text-sm shadow-xs">
                 <FileCode2 className="w-4 h-4" />
               </div>
-              <span className="font-extrabold text-base tracking-tight text-neutral-900 dark:text-neutral-100">
-                JSON<span className="text-indigo-600 dark:text-indigo-400">exa</span>
+              <span className="font-display font-extrabold text-base tracking-tight text-[#18181B] dark:text-[#FAFAFA]">
+                JSON<span className="text-[#C81E3D] dark:text-[#FB7185]">exa</span>
               </span>
             </button>
 
-            {/* Quick Actions: Theme, Fullscreen & Menu Toggle */}
+            {/* Quick Actions: Contact, Theme, Fullscreen & Menu Toggle */}
             <div className="flex items-center gap-1.5 shrink-0">
+              {onOpenContact && (
+                <button
+                  onClick={onOpenContact}
+                  className="h-8 px-2.5 rounded-xl border border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FAF8F5] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] hover:text-[#C81E3D] dark:hover:text-[#FB7185] flex items-center justify-center gap-1 text-xs font-semibold transition-colors cursor-pointer"
+                  aria-label="Contact Us"
+                  title="Contact Us"
+                  id="mobile-header-contact-btn"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#C81E3D] dark:text-[#FB7185]" />
+                  <span>Contact</span>
+                </button>
+              )}
+
               <button
                 onClick={() => {
                   const isCurrentlyDark = effectiveTheme === 'dark';
                   setTheme(isCurrentlyDark ? 'light' : 'dark');
                 }}
-                className="w-8 h-8 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-xl border border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FAF8F5] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Toggle theme"
               >
                 {effectiveTheme === 'dark' ? (
-                  <Moon className="w-4 h-4 text-indigo-400" />
+                  <Moon className="w-4 h-4 text-[#FB7185]" />
                 ) : (
-                  <Sun className="w-4 h-4 text-amber-600" />
+                  <Sun className="w-4 h-4 text-[#D97706]" />
                 )}
               </button>
 
               {onToggleFullscreen && (
                 <button
                   onClick={onToggleFullscreen}
-                  className="w-8 h-8 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer"
+                  className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                    isFullscreen
+                      ? 'bg-[#C81E3D] dark:bg-[#E11D48] text-white border-[#C81E3D] dark:border-[#E11D48]'
+                      : 'border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FAF8F5] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA]'
+                  }`}
                   aria-label="Toggle Fullscreen"
                 >
-                  {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                  {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185]" />}
                 </button>
               )}
 
@@ -168,8 +170,8 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
                   isMobileMenuOpen
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                    : 'border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                    ? 'bg-[#C81E3D] dark:bg-[#E11D48] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                    : 'border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FAF8F5] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA]'
                 }`}
                 aria-label="More tools"
                 title="More tools"
@@ -180,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Row 2: Prominent Mobile View Navigation Tabs */}
-          <nav className="grid grid-cols-3 gap-1 bg-neutral-100 dark:bg-neutral-800/90 p-1 rounded-xl border border-neutral-200/80 dark:border-neutral-700/80">
+          <nav className="grid grid-cols-3 gap-1 bg-[#F3EFE8] dark:bg-[#27272A] p-1 rounded-xl border border-[#E4DFD5] dark:border-[#3F3F46]">
             <button
               onClick={() => {
                 setActiveTab('editor');
@@ -189,8 +191,8 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === 'editor'
-                  ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400'
+                  ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
+                  : 'text-[#52525B] dark:text-[#A1A1AA]'
               }`}
             >
               <Code2 className="w-3.5 h-3.5" />
@@ -201,8 +203,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setActiveTab('tree')}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === 'tree'
-                  ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400'
+                  ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
+                  : 'text-[#52525B] dark:text-[#A1A1AA]'
               }`}
             >
               <Network className="w-3.5 h-3.5" />
@@ -213,8 +215,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setActiveTab('diff')}
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === 'diff'
-                  ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400'
+                  ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
+                  : 'text-[#52525B] dark:text-[#A1A1AA]'
               }`}
             >
               <GitCompare className="w-3.5 h-3.5" />
@@ -222,14 +224,14 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </nav>
 
-          {/* Row 3: Touch-Optimized Action Bar with Horizontal Scroll */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1">
+          {/* Row 3: Touch-Optimized Action Bar with Visible Horizontal Scroll */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 mobile-action-scroll">
             <button
               onClick={onFormat}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 shadow-xs min-h-[36px] cursor-pointer transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 shadow-xs min-h-[36px] cursor-pointer transition-colors border ${
                 activeAction === 'format'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 font-medium'
+                  ? 'bg-[#C81E3D] hover:bg-[#A81631] dark:bg-[#E11D48] dark:hover:bg-[#BE123C] text-white border-[#C81E3D] dark:border-[#E11D48]'
+                  : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] font-medium'
               }`}
             >
               <AlignLeft className="w-4 h-4 shrink-0" />
@@ -238,10 +240,10 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onMinify}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 min-h-[36px] cursor-pointer transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 min-h-[36px] cursor-pointer transition-colors border ${
                 activeAction === 'minify'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 font-medium'
+                  ? 'bg-[#C81E3D] hover:bg-[#A81631] dark:bg-[#E11D48] dark:hover:bg-[#BE123C] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                  : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] font-medium'
               }`}
             >
               <Minimize className="w-4 h-4 shrink-0" />
@@ -252,10 +254,10 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={onRepair}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0 min-h-[36px] cursor-pointer transition-colors ${
                 activeAction === 'repair'
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                  ? 'bg-[#C81E3D] hover:bg-[#A81631] dark:bg-[#E11D48] dark:hover:bg-[#BE123C] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
                   : canBeRepaired
-                  ? 'bg-amber-500 text-white border-amber-600 animate-pulse'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 font-medium'
+                  ? 'bg-[#D97706] hover:bg-[#B45309] text-white border-[#D97706]'
+                  : 'bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] font-medium'
               }`}
             >
               <Wrench className="w-4 h-4 shrink-0" />
@@ -264,16 +266,16 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onCopy}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 active:bg-neutral-200 dark:active:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 shrink-0 min-h-[36px] cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#27272A] active:bg-[#F3EFE8] dark:active:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] shrink-0 min-h-[36px] cursor-pointer"
             >
               {isCopied ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">{t('copied')}</span>
+                  <Check className="w-4 h-4 text-[#15803D] dark:text-[#34D399] shrink-0" />
+                  <span className="text-[#15803D] dark:text-[#34D399] font-semibold whitespace-nowrap">{t('copied')}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4 text-neutral-500 shrink-0" />
+                  <Copy className="w-4 h-4 text-[#52525B] dark:text-[#A1A1AA] shrink-0" />
                   <span className="whitespace-nowrap">{t('copy')}</span>
                 </>
               )}
@@ -281,26 +283,26 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 shrink-0 min-h-[36px] cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] shrink-0 min-h-[36px] cursor-pointer"
             >
-              <Upload className="w-4 h-4 text-neutral-500 shrink-0" />
+              <Upload className="w-4 h-4 text-[#52525B] dark:text-[#A1A1AA] shrink-0" />
               <span className="whitespace-nowrap">{t('upload')}</span>
             </button>
 
             <button
               onClick={onDownload}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 shrink-0 min-h-[36px] cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] shrink-0 min-h-[36px] cursor-pointer"
             >
-              <Download className="w-4 h-4 text-neutral-500 shrink-0" />
+              <Download className="w-4 h-4 text-[#52525B] dark:text-[#A1A1AA] shrink-0" />
               <span className="whitespace-nowrap">{t('download')}</span>
             </button>
 
             {onOpenConvert && (
               <button
                 onClick={onOpenConvert}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 shrink-0 min-h-[36px] cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#27272A] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] shrink-0 min-h-[36px] cursor-pointer"
               >
-                <FileCode className="w-4 h-4 text-indigo-500 shrink-0" />
+                <FileCode className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
                 <span className="whitespace-nowrap">{t('convert')}</span>
               </button>
             )}
@@ -308,9 +310,9 @@ export const Header: React.FC<HeaderProps> = ({
             {onExportCsv && (
               <button
                 onClick={onExportCsv}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-medium shrink-0 min-h-[36px] cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFDF5] dark:bg-[#064E3B]/50 text-[#15803D] dark:text-[#34D399] border border-[#A7F3D0] dark:border-[#065F46] text-xs font-semibold shrink-0 min-h-[36px] cursor-pointer"
               >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <FileSpreadsheet className="w-4 h-4 text-[#15803D] dark:text-[#34D399] shrink-0" />
                 <span className="whitespace-nowrap">CSV</span>
               </button>
             )}
@@ -318,7 +320,7 @@ export const Header: React.FC<HeaderProps> = ({
             {onClear && (
               <button
                 onClick={onClear}
-                className="w-9 h-9 rounded-xl text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-xl text-[#71717A] dark:text-[#A1A1AA] hover:text-[#C81E3D] dark:hover:text-[#FB7185] border border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FFFFFF] dark:bg-[#27272A] shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
                 title="Clear editor text"
               >
                 <Trash2 className="w-4 h-4 shrink-0" />
@@ -328,16 +330,16 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Row 4: Secondary Mobile Tools Drawer */}
           {isMobileMenuOpen && (
-            <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 grid grid-cols-2 gap-2 text-xs animate-in fade-in duration-150">
+            <div className="pt-2 border-t border-[#E4DFD5] dark:border-[#2E2E35] grid grid-cols-2 gap-2 text-xs">
               {onOpenConvert && (
                 <button
                   onClick={() => {
                     onOpenConvert();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/70 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium cursor-pointer"
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] font-medium cursor-pointer"
                 >
-                  <FileCode className="w-4 h-4 text-indigo-500 shrink-0" />
+                  <FileCode className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
                   <span>Convert Format</span>
                 </button>
               )}
@@ -348,9 +350,9 @@ export const Header: React.FC<HeaderProps> = ({
                     onExportCsv();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/70 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium cursor-pointer"
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] font-medium cursor-pointer"
                 >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <FileSpreadsheet className="w-4 h-4 text-[#15803D] dark:text-[#34D399] shrink-0" />
                   <span>Export CSV</span>
                 </button>
               )}
@@ -360,9 +362,9 @@ export const Header: React.FC<HeaderProps> = ({
                   fileInputRef.current?.click();
                   setIsMobileMenuOpen(false);
                 }}
-                className="flex items-center gap-2 p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/70 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium cursor-pointer"
+                className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] font-medium cursor-pointer"
               >
-                <Upload className="w-4 h-4 text-neutral-500 shrink-0" />
+                <Upload className="w-4 h-4 text-[#52525B] dark:text-[#A1A1AA] shrink-0" />
                 <span>Upload File</span>
               </button>
 
@@ -371,9 +373,9 @@ export const Header: React.FC<HeaderProps> = ({
                   onDownload();
                   setIsMobileMenuOpen(false);
                 }}
-                className="flex items-center gap-2 p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/70 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium cursor-pointer"
+                className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] font-medium cursor-pointer"
               >
-                <Download className="w-4 h-4 text-neutral-500 shrink-0" />
+                <Download className="w-4 h-4 text-[#52525B] dark:text-[#A1A1AA] shrink-0" />
                 <span>Download File</span>
               </button>
 
@@ -383,14 +385,27 @@ export const Header: React.FC<HeaderProps> = ({
                     onToggleFullscreen();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/70 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-medium cursor-pointer"
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] font-medium cursor-pointer"
                 >
                   {isFullscreen ? (
-                    <Minimize2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <Minimize2 className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
                   ) : (
-                    <Maximize2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <Maximize2 className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
                   )}
                   <span>{isFullscreen ? 'Exit Fullscreen' : 'Full Screen'}</span>
+                </button>
+              )}
+
+              {onOpenContact && (
+                <button
+                  onClick={() => {
+                    onOpenContact();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] text-[#18181B] dark:text-[#FAFAFA] font-medium cursor-pointer"
+                >
+                  <MessageSquare className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
+                  <span>Contact Us</span>
                 </button>
               )}
 
@@ -400,7 +415,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onClear();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="col-span-2 flex items-center justify-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-medium cursor-pointer"
+                  className="col-span-2 flex items-center justify-center gap-2 p-2.5 rounded-xl bg-[#FFF1F2] dark:bg-[#3B0D18] border border-[#FECDD3] dark:border-[#881337] text-[#C81E3D] dark:text-[#FDA4AF] font-medium cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4 shrink-0" />
                   <span>Clear All Content</span>
@@ -413,7 +428,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* DESKTOP VIEW (Screens >= md): SINGLE STREAMLINED ROW */}
         <div className="hidden md:flex flex-nowrap overflow-x-auto items-center gap-1.5 w-full py-0.5 scrollbar-hide">
           {/* 1. Brand Logo */}
-          <button 
+          <button
             onClick={() => {
               setActiveTab('editor');
               const container = document.getElementById('editor-page-container');
@@ -421,19 +436,19 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             className="flex items-center gap-2 text-left group focus:outline-none cursor-pointer shrink-0 mr-1"
           >
-            <div className="w-7.5 h-7.5 rounded-lg bg-indigo-600 dark:bg-indigo-500 text-white flex items-center justify-center font-bold text-base shadow-xs group-hover:scale-105 transition-transform">
+            <div className="w-7.5 h-7.5 rounded-lg bg-[#C81E3D] dark:bg-[#E11D48] text-white flex items-center justify-center font-bold text-base shadow-xs group-hover:scale-105 transition-transform">
               <FileCode2 className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-base tracking-tight text-neutral-900 dark:text-neutral-100">
-              JSON<span className="text-indigo-600 dark:text-indigo-400">exa</span>
+            <span className="font-display font-extrabold text-base tracking-tight text-[#18181B] dark:text-[#FAFAFA]">
+              JSON<span className="text-[#C81E3D] dark:text-[#FB7185]">exa</span>
             </span>
           </button>
 
           {/* Divider */}
-          <div className="w-px h-5 bg-neutral-200 dark:bg-neutral-800 shrink-0 mx-0.5" />
+          <div className="w-px h-5 bg-[#E4DFD5] dark:bg-[#2E2E35] shrink-0 mx-0.5" />
 
           {/* 2. Navigation Tabs */}
-          <nav className="flex items-center gap-0.5 bg-neutral-100 dark:bg-neutral-800/90 p-0.5 rounded-lg border border-neutral-200/80 dark:border-neutral-700/80 shrink-0">
+          <nav className="flex items-center gap-0.5 bg-[#F3EFE8] dark:bg-[#27272A] p-0.5 rounded-lg border border-[#E4DFD5] dark:border-[#3F3F46] shrink-0">
             <button
               onClick={() => {
                 setActiveTab('editor');
@@ -442,8 +457,8 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className={`flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'editor'
-                  ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                  ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
+                  : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
               }`}
               id="nav-editor-btn"
             >
@@ -455,8 +470,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setActiveTab('tree')}
               className={`flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'tree'
-                  ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                  ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
+                  : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
               }`}
               id="nav-tree-btn"
             >
@@ -468,8 +483,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setActiveTab('diff')}
               className={`flex items-center gap-1.5 px-2.5 h-7 rounded-md text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'diff'
-                  ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                  ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] shadow-xs font-semibold'
+                  : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
               }`}
               id="nav-diff-btn"
             >
@@ -479,17 +494,17 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Divider */}
-          <div className="w-px h-5 bg-neutral-200 dark:bg-neutral-800 shrink-0 mx-0.5" />
+          <div className="w-px h-5 bg-[#E4DFD5] dark:bg-[#2E2E35] shrink-0 mx-0.5" />
 
           {/* 3. Core Format & Syntax Tools */}
           <div className="flex items-center gap-1 shrink-0">
             {/* Format Button */}
             <button
               onClick={onFormat}
-              className={`flex items-center gap-1.5 px-3 h-7.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shadow-xs ${
+              className={`flex items-center gap-1.5 px-3 h-7.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                 activeAction === 'format'
-                  ? 'bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white'
-                  : 'bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 font-medium'
+                  ? 'bg-[#C81E3D] hover:bg-[#A81631] dark:bg-[#E11D48] dark:hover:bg-[#BE123C] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                  : 'bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] font-medium'
               }`}
               title="Format JSON with indent (Ctrl+Enter)"
               id="format-btn"
@@ -501,10 +516,10 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Minify Button */}
             <button
               onClick={onMinify}
-              className={`flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                 activeAction === 'minify'
-                  ? 'bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white shadow-xs'
-                  : 'bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 font-medium'
+                  ? 'bg-[#C81E3D] hover:bg-[#A81631] dark:bg-[#E11D48] dark:hover:bg-[#BE123C] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                  : 'bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] font-medium'
               }`}
               title="Minify JSON"
               id="minify-btn"
@@ -516,12 +531,12 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Auto Fix Repair Button */}
             <button
               onClick={onRepair}
-              className={`flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                 activeAction === 'repair'
-                  ? 'bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                  ? 'bg-[#C81E3D] hover:bg-[#A81631] dark:bg-[#E11D48] dark:hover:bg-[#BE123C] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
                   : canBeRepaired
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-xs animate-pulse'
-                  : 'bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 font-medium'
+                  ? 'bg-[#D97706] hover:bg-[#B45309] text-white border-[#D97706] shadow-xs'
+                  : 'bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] border-[#DDD6CA] dark:border-[#3F3F46] font-medium'
               }`}
               title="Auto-repair common JSON syntax errors"
               id="repair-btn"
@@ -532,25 +547,25 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Divider */}
-          <div className="w-px h-5 bg-neutral-200 dark:bg-neutral-800 shrink-0 mx-0.5" />
+          <div className="w-px h-5 bg-[#E4DFD5] dark:bg-[#2E2E35] shrink-0 mx-0.5" />
 
           {/* 4. Data & File Operations */}
           <div className="flex items-center gap-1 shrink-0">
             {/* Copy Button */}
             <button
               onClick={onCopy}
-              className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] transition-colors cursor-pointer"
               title="Copy JSON to clipboard"
               id="copy-btn"
             >
               {isCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{t('copied')}</span>
+                  <Check className="w-3.5 h-3.5 text-[#15803D] dark:text-[#34D399]" />
+                  <span className="text-[#15803D] dark:text-[#34D399] font-semibold">{t('copied')}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-neutral-500" />
+                  <Copy className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA]" />
                   <span>{t('copy')}</span>
                 </>
               )}
@@ -559,22 +574,22 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Upload Button */}
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] transition-colors cursor-pointer"
               title="Upload JSON file"
               id="upload-file-btn"
             >
-              <Upload className="w-3.5 h-3.5 text-neutral-500" />
+              <Upload className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA]" />
               <span>{t('upload')}</span>
             </button>
 
             {/* Download Button */}
             <button
               onClick={onDownload}
-              className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] transition-colors cursor-pointer"
               title="Download JSON file"
               id="download-btn"
             >
-              <Download className="w-3.5 h-3.5 text-neutral-500" />
+              <Download className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA]" />
               <span>{t('download')}</span>
             </button>
 
@@ -582,11 +597,11 @@ export const Header: React.FC<HeaderProps> = ({
             {onOpenConvert && (
               <button
                 onClick={onOpenConvert}
-                className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-medium border border-neutral-200 dark:border-neutral-700 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#F3EFE8] dark:hover:bg-[#323238] text-[#18181B] dark:text-[#FAFAFA] text-xs font-medium border border-[#DDD6CA] dark:border-[#3F3F46] transition-colors cursor-pointer"
                 title="Convert JSON to YAML, XML, Base64 or CSV"
                 id="convert-btn"
               >
-                <FileCode className="w-3.5 h-3.5 text-indigo-500" />
+                <FileCode className="w-3.5 h-3.5 text-[#C81E3D] dark:text-[#FB7185]" />
                 <span>{t('convert')}</span>
               </button>
             )}
@@ -595,11 +610,11 @@ export const Header: React.FC<HeaderProps> = ({
             {onExportCsv && (
               <button
                 onClick={onExportCsv}
-                className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 text-xs font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-[#ECFDF5] dark:bg-[#064E3B]/50 hover:bg-[#D1FAE5] dark:hover:bg-[#065F46]/60 text-[#15803D] dark:text-[#34D399] border border-[#A7F3D0] dark:border-[#065F46] text-xs font-semibold transition-colors cursor-pointer"
                 title="Export JSON array to CSV spreadsheet"
                 id="export-csv-btn"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <FileSpreadsheet className="w-3.5 h-3.5 text-[#15803D] dark:text-[#34D399]" />
                 <span>CSV</span>
               </button>
             )}
@@ -608,7 +623,7 @@ export const Header: React.FC<HeaderProps> = ({
             {onClear && (
               <button
                 onClick={onClear}
-                className="w-7.5 h-7.5 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-neutral-200/60 dark:border-neutral-700/60 transition-colors cursor-pointer"
+                className="w-7.5 h-7.5 rounded-lg flex items-center justify-center bg-[#FFFFFF] dark:bg-[#27272A] text-[#71717A] dark:text-[#A1A1AA] hover:text-[#C81E3D] dark:hover:text-[#FB7185] hover:bg-[#FFF1F2] dark:hover:bg-[#3B0D18] border border-[#DDD6CA] dark:border-[#3F3F46] transition-colors cursor-pointer"
                 title="Clear editor text"
                 id="clear-btn"
               >
@@ -619,6 +634,19 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* 5. Right-Aligned Utilities (pushed to the right with ml-auto) */}
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
+            {/* Contact Us Button */}
+            {onOpenContact && (
+              <button
+                onClick={onOpenContact}
+                className="flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg bg-[#FFFFFF] dark:bg-[#27272A] hover:bg-[#FFF1F2] dark:hover:bg-[#3B0D18] text-[#18181B] dark:text-[#FAFAFA] hover:text-[#C81E3D] dark:hover:text-[#FB7185] text-xs font-semibold border border-[#DDD6CA] dark:border-[#3F3F46] hover:border-[#FECDD3] dark:hover:border-[#881337] transition-colors cursor-pointer"
+                title="Open Contact Us form"
+                id="header-contact-us-btn"
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-[#C81E3D] dark:text-[#FB7185]" />
+                <span className="hidden lg:inline whitespace-nowrap">Contact Us</span>
+              </button>
+            )}
+
             {/* Theme Toggle Button */}
             <button
               id="dark-mode-toggle"
@@ -640,14 +668,14 @@ export const Header: React.FC<HeaderProps> = ({
               data-theme={effectiveTheme}
               className={`w-7.5 h-7.5 rounded-lg border transition-all cursor-pointer flex items-center justify-center text-xs font-semibold select-none ${
                 effectiveTheme === 'dark'
-                  ? 'bg-neutral-800 hover:bg-neutral-700 text-indigo-300 border-neutral-700 shadow-xs'
-                  : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200 shadow-xs'
+                  ? 'bg-[#27272A] hover:bg-[#323238] text-[#FB7185] border-[#3F3F46] shadow-xs'
+                  : 'bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border-[#FDE68A] shadow-xs'
               }`}
             >
               {effectiveTheme === 'dark' ? (
-                <Moon className="w-3.5 h-3.5 text-indigo-400 fill-indigo-400/20" />
+                <Moon className="w-3.5 h-3.5 text-[#FB7185] fill-[#FB7185]/20" />
               ) : (
-                <Sun className="w-3.5 h-3.5 text-amber-600 fill-amber-500/20" />
+                <Sun className="w-3.5 h-3.5 text-[#D97706] fill-[#D97706]/20" />
               )}
             </button>
 
@@ -655,18 +683,18 @@ export const Header: React.FC<HeaderProps> = ({
             {onToggleFullscreen && (
               <button
                 onClick={onToggleFullscreen}
-                title={isFullscreen ? "Exit Fullscreen (Esc)" : "Full Screen Mode"}
+                title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Full Screen Mode'}
                 className={`w-7.5 h-7.5 rounded-lg border transition-colors cursor-pointer flex items-center justify-center text-xs font-semibold ${
                   isFullscreen
-                    ? 'bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 shadow-xs'
-                    : 'text-neutral-700 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100 bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700'
+                    ? 'bg-[#C81E3D] dark:bg-[#E11D48] text-white border-[#C81E3D] dark:border-[#E11D48] shadow-xs'
+                    : 'text-[#18181B] dark:text-[#FAFAFA] bg-[#FFFFFF] hover:bg-[#F3EFE8] dark:bg-[#27272A] dark:hover:bg-[#323238] border-[#DDD6CA] dark:border-[#3F3F46]'
                 }`}
                 id="fullscreen-header-btn"
               >
                 {isFullscreen ? (
                   <Minimize2 className="w-3.5 h-3.5" />
                 ) : (
-                  <Maximize2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <Maximize2 className="w-3.5 h-3.5 text-[#C81E3D] dark:text-[#FB7185]" />
                 )}
               </button>
             )}
@@ -676,4 +704,3 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
-

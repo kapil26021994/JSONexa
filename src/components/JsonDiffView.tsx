@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  GitCompare, 
-  AlertCircle, 
-  Search, 
-  Zap, 
-  Trash2, 
+import {
+  GitCompare,
+  AlertCircle,
+  Search,
+  Zap,
+  Trash2,
   CheckCircle2,
   FileCode
 } from 'lucide-react';
-import { formatJson } from '../utils/jsonParser';
+import { formatJson, validateJson } from '../utils/jsonParser';
+import { ErrorSnippet } from '../types/json';
 
 interface JsonDiffViewProps {
   leftText: string;
@@ -22,7 +23,6 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
     if (!leftText.trim()) return '';
     try {
       const obj = JSON.parse(leftText);
-      // Create a slightly modified version for demo diff comparison
       const modified = { ...obj, _lastUpdated: new Date().toISOString() };
       return JSON.stringify(modified, null, 2);
     } catch {
@@ -75,13 +75,29 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
     try {
       leftObj = JSON.parse(leftText);
     } catch {
-      return { error: 'Left JSON contains syntax errors.' };
+      const validation = validateJson(leftText);
+      const locText =
+        validation.line !== undefined && validation.column !== undefined
+          ? ` (Line ${validation.line}, Col ${validation.column})`
+          : '';
+      return {
+        error: `Left JSON syntax error${locText}: ${validation.error || 'Invalid JSON'}`,
+        snippet: validation.snippet as ErrorSnippet | undefined,
+      };
     }
 
     try {
       rightObj = JSON.parse(rightText);
     } catch {
-      return { error: 'Target (Right) JSON contains syntax errors.' };
+      const validation = validateJson(rightText);
+      const locText =
+        validation.line !== undefined && validation.column !== undefined
+          ? ` (Line ${validation.line}, Col ${validation.column})`
+          : '';
+      return {
+        error: `Target (Right) JSON syntax error${locText}: ${validation.error || 'Invalid JSON'}`,
+        snippet: validation.snippet as ErrorSnippet | undefined,
+      };
     }
 
     const differences: Array<{ path: string; leftVal: any; rightVal: any; status: 'added' | 'removed' | 'modified' }> = [];
@@ -147,24 +163,24 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
   }, [diffResult.differences, filter, searchQuery]);
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 transition-colors">
+    <div className="flex flex-col h-full bg-[#FFFFFF] dark:bg-[#18181B] text-[#18181B] dark:text-[#FAFAFA] transition-colors">
       {/* Diff Header Controls */}
-      <div className="p-2.5 sm:p-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 font-semibold">
-          <GitCompare className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-          <span>JSON Diff & Visual Comparison</span>
+      <div className="p-2.5 sm:p-3 border-b border-[#E4DFD5] dark:border-[#323238] bg-[#F3EFE8] dark:bg-[#222226] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2 font-display font-semibold text-sm">
+          <GitCompare className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
+          <span>JSON Diff &amp; Visual Comparison</span>
         </div>
 
-        {/* Quick Action Badges */}
+        {/* Summary Metrics (Clean rectangular tabular badges) */}
         {diffResult.differences && (
-          <div className="flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] flex-wrap">
-            <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800">
+          <div className="flex items-center gap-1.5 font-mono tabular-nums text-[10px] sm:text-[11px] flex-wrap">
+            <span className="px-2 py-0.5 rounded-md bg-[#ECFDF5] dark:bg-[#064E3B]/60 text-[#15803D] dark:text-[#34D399] font-bold border border-[#A7F3D0] dark:border-[#065F46]">
               +{counts.added} Added
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 font-bold border border-rose-200 dark:border-rose-800">
+            <span className="px-2 py-0.5 rounded-md bg-[#FFF1F2] dark:bg-[#3B0D18] text-[#C81E3D] dark:text-[#FB7185] font-bold border border-[#FECDD3] dark:border-[#881337]">
               -{counts.removed} Removed
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-bold border border-amber-200 dark:border-amber-800">
+            <span className="px-2 py-0.5 rounded-md bg-[#FFFBEB] dark:bg-[#451A03]/60 text-[#B45309] dark:text-[#FBBF24] font-bold border border-[#FDE68A] dark:border-[#92400E]">
               ~{counts.modified} Modified
             </span>
           </div>
@@ -173,13 +189,13 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
 
       {/* Mobile Switcher (Screens < md) */}
       <div className="flex md:hidden px-3 pt-2">
-        <div className="flex items-center gap-1 bg-neutral-200/80 dark:bg-neutral-800 p-0.5 rounded-lg text-xs w-full">
+        <div className="flex items-center gap-1 bg-[#F3EFE8] dark:bg-[#27272A] border border-[#E4DFD5] dark:border-[#3F3F46] p-0.5 rounded-lg text-xs w-full">
           <button
             onClick={() => setMobilePane('left')}
             className={`flex-1 py-1 px-2 rounded-md font-medium text-center transition-all cursor-pointer ${
               mobilePane === 'left'
-                ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 font-bold shadow-xs'
-                : 'text-neutral-600 dark:text-neutral-400'
+                ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] font-bold shadow-xs'
+                : 'text-[#52525B] dark:text-[#A1A1AA]'
             }`}
           >
             Source (Left)
@@ -188,8 +204,8 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
             onClick={() => setMobilePane('right')}
             className={`flex-1 py-1 px-2 rounded-md font-medium text-center transition-all cursor-pointer ${
               mobilePane === 'right'
-                ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 font-bold shadow-xs'
-                : 'text-neutral-600 dark:text-neutral-400'
+                ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] font-bold shadow-xs'
+                : 'text-[#52525B] dark:text-[#A1A1AA]'
             }`}
           >
             Target (Right)
@@ -198,8 +214,8 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
             onClick={() => setMobilePane('both')}
             className={`flex-1 py-1 px-2 rounded-md font-medium text-center transition-all cursor-pointer ${
               mobilePane === 'both'
-                ? 'bg-white dark:bg-neutral-900 text-indigo-600 dark:text-indigo-400 font-bold shadow-xs'
-                : 'text-neutral-600 dark:text-neutral-400'
+                ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#C81E3D] dark:text-[#FB7185] font-bold shadow-xs'
+                : 'text-[#52525B] dark:text-[#A1A1AA]'
             }`}
           >
             Split View
@@ -212,28 +228,28 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
         {/* Left Side JSON */}
         <div className={`flex-col h-full min-h-0 ${mobilePane === 'right' ? 'hidden md:flex' : 'flex'}`}>
           <div className="flex items-center justify-between mb-1.5 gap-2">
-            <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 truncate">
-              <FileCode className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
+            <span className="text-xs font-bold text-[#18181B] dark:text-[#FAFAFA] flex items-center gap-1.5 truncate">
+              <FileCode className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA] shrink-0" />
               Source JSON (Left)
             </span>
 
             <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={handleFormatLeft}
-                className="px-2 py-1 sm:py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 sm:py-0.5 rounded bg-[#FFFFFF] hover:bg-[#F3EFE8] dark:bg-[#27272A] dark:hover:bg-[#323238] border border-[#DDD6CA] dark:border-[#3F3F46] text-[11px] font-medium text-[#18181B] dark:text-[#FAFAFA] transition-colors flex items-center gap-1 cursor-pointer"
                 title="Format Left JSON"
                 id="diff-format-left-btn"
               >
-                <Zap className="w-3 h-3" />
+                <Zap className="w-3 h-3 text-[#C81E3D] dark:text-[#FB7185]" />
                 Format
               </button>
               <button
                 onClick={() => onLeftTextChange?.('')}
-                className="px-2 py-1 sm:py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 sm:py-0.5 rounded bg-[#FFFFFF] hover:bg-[#F3EFE8] dark:bg-[#27272A] dark:hover:bg-[#323238] border border-[#DDD6CA] dark:border-[#3F3F46] text-[11px] font-medium text-[#18181B] dark:text-[#FAFAFA] transition-colors flex items-center gap-1 cursor-pointer"
                 title="Clear Left JSON"
                 id="diff-clear-left-btn"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3 h-3 text-[#71717A] dark:text-[#A1A1AA]" />
                 Clear
               </button>
             </div>
@@ -242,7 +258,7 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
           <textarea
             value={leftText}
             onChange={(e) => onLeftTextChange?.(e.target.value)}
-            className="flex-1 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none leading-relaxed min-h-[140px]"
+            className="flex-1 p-3 rounded-xl border border-[#DDD6CA] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#121214] font-mono text-xs text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] resize-none leading-relaxed min-h-[140px]"
             placeholder="Paste or type left JSON string here..."
             id="diff-left-textarea"
             spellCheck={false}
@@ -252,28 +268,28 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
         {/* Right Side JSON Input */}
         <div className={`flex-col h-full min-h-0 ${mobilePane === 'left' ? 'hidden md:flex' : 'flex'}`}>
           <div className="flex items-center justify-between mb-1.5 gap-2">
-            <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 truncate">
-              <GitCompare className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+            <span className="text-xs font-bold text-[#18181B] dark:text-[#FAFAFA] flex items-center gap-1.5 truncate">
+              <GitCompare className="w-3.5 h-3.5 text-[#C81E3D] dark:text-[#FB7185] shrink-0" />
               Target JSON (Right)
             </span>
 
             <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={handleFormatRight}
-                className="px-2 py-1 sm:py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 sm:py-0.5 rounded bg-[#FFFFFF] hover:bg-[#F3EFE8] dark:bg-[#27272A] dark:hover:bg-[#323238] border border-[#DDD6CA] dark:border-[#3F3F46] text-[11px] font-medium text-[#18181B] dark:text-[#FAFAFA] transition-colors flex items-center gap-1 cursor-pointer"
                 title="Format Right JSON"
                 id="diff-format-right-btn"
               >
-                <Zap className="w-3 h-3" />
+                <Zap className="w-3 h-3 text-[#C81E3D] dark:text-[#FB7185]" />
                 Format
               </button>
               <button
                 onClick={() => setRightText('')}
-                className="px-2 py-1 sm:py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 sm:py-0.5 rounded bg-[#FFFFFF] hover:bg-[#F3EFE8] dark:bg-[#27272A] dark:hover:bg-[#323238] border border-[#DDD6CA] dark:border-[#3F3F46] text-[11px] font-medium text-[#18181B] dark:text-[#FAFAFA] transition-colors flex items-center gap-1 cursor-pointer"
                 title="Clear Right JSON"
                 id="diff-clear-right-btn"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3 h-3 text-[#71717A] dark:text-[#A1A1AA]" />
                 Clear
               </button>
             </div>
@@ -282,7 +298,7 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
           <textarea
             value={rightText}
             onChange={(e) => setRightText(e.target.value)}
-            className="flex-1 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none leading-relaxed min-h-[140px]"
+            className="flex-1 p-3 rounded-xl border border-[#DDD6CA] dark:border-[#323238] bg-[#FAF8F5] dark:bg-[#121214] font-mono text-xs text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C81E3D] resize-none leading-relaxed min-h-[140px]"
             placeholder="Paste or type a second JSON string here to compare against current editor content..."
             id="diff-right-textarea"
             spellCheck={false}
@@ -291,16 +307,16 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
       </div>
 
       {/* Filter & Search Bar for Diff Results */}
-      <div className="border-t border-neutral-200 dark:border-neutral-800 p-2.5 sm:p-3 bg-neutral-50 dark:bg-neutral-900/60 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1 bg-neutral-200/60 dark:bg-neutral-800 p-0.5 rounded-lg text-xs font-medium overflow-x-auto">
+      <div className="border-t border-[#E4DFD5] dark:border-[#323238] p-2.5 sm:p-3 bg-[#F3EFE8] dark:bg-[#222226] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1 bg-[#FFFFFF] dark:bg-[#27272A] border border-[#DDD6CA] dark:border-[#3F3F46] p-0.5 rounded-lg text-xs font-medium overflow-x-auto">
           {(['all', 'added', 'removed', 'modified'] as DiffFilter[]).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
               className={`px-2.5 py-1 rounded-md capitalize text-xs transition-colors cursor-pointer ${
                 filter === f
-                  ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs font-bold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                  ? 'bg-[#C81E3D] dark:bg-[#E11D48] text-white shadow-xs font-semibold'
+                  : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
               }`}
               id={`diff-filter-${f}`}
             >
@@ -311,29 +327,62 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
 
         {/* Search input for diff paths */}
         <div className="relative flex-1 min-w-[140px] sm:max-w-xs">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#71717A] dark:text-[#A1A1AA]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search paths or values..."
-            className="w-full pl-8 pr-3 py-1.5 sm:py-1 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="w-full pl-8 pr-3 py-1.5 sm:py-1 rounded-lg border border-[#DDD6CA] dark:border-[#3F3F46] bg-[#FFFFFF] dark:bg-[#18181B] text-xs text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#C81E3D]"
             id="diff-search-input"
           />
         </div>
       </div>
 
       {/* Differences Breakdown List */}
-      <div className="border-t border-neutral-200 dark:border-neutral-800 p-2.5 sm:p-3 max-h-56 sm:max-h-52 overflow-auto bg-neutral-50/50 dark:bg-neutral-900/30">
+      <div className="border-t border-[#E4DFD5] dark:border-[#323238] p-2.5 sm:p-3 max-h-56 sm:max-h-52 overflow-auto bg-[#FAF8F5] dark:bg-[#121214]">
         {diffResult.error ? (
-          <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 p-2 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{diffResult.error}</span>
+          <div className="flex flex-col gap-2 text-xs text-[#9F1239] dark:text-[#FECDD3] p-2.5 rounded-lg bg-[#FFF1F2] dark:bg-[#3B0D18] border border-[#FECDD3] dark:border-[#881337]">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-[#C81E3D] dark:text-[#FB7185] shrink-0 mt-0.5" />
+              <span className="break-words">{diffResult.error}</span>
+            </div>
+            {diffResult.snippet && (
+              <div className="rounded-lg bg-[#FFFFFF] dark:bg-[#18181B] border border-[#FECDD3] dark:border-[#881337] px-2.5 py-1.5 font-mono text-[11px] overflow-x-auto">
+                {(() => {
+                  const { lineNumber, lineText, pointerOffset, offendingChar } = diffResult.snippet;
+                  const lineNumStr = String(lineNumber);
+                  const gutterPad = ' '.repeat(lineNumStr.length);
+                  const before = lineText.slice(0, pointerOffset);
+                  const target = pointerOffset < lineText.length ? lineText[pointerOffset] : '';
+                  const after = pointerOffset < lineText.length ? lineText.slice(pointerOffset + 1) : '';
+                  const caretPad = ' '.repeat(pointerOffset);
+
+                  return (
+                    <pre className="m-0 whitespace-pre font-mono text-[11px] leading-[1.45]">
+                      <span className="text-[#71717A] select-none">{lineNumStr} | </span>
+                      <span className="text-[#18181B] dark:text-[#FAFAFA]">{before}</span>
+                      {target ? (
+                        <span className="bg-[#C81E3D] dark:bg-[#E11D48] text-white font-bold rounded-xs">{target}</span>
+                      ) : (
+                        <span className="bg-[#C81E3D] dark:bg-[#E11D48] text-white font-bold px-1 rounded-xs text-[10px]">EOF</span>
+                      )}
+                      <span className="text-[#18181B] dark:text-[#FAFAFA]">{after}</span>
+                      {'\n'}
+                      <span className="text-[#71717A] select-none">{gutterPad} | </span>
+                      <span className="text-[#C81E3D] dark:text-[#FB7185] font-bold">
+                        {caretPad}^ {offendingChar === 'EOF' ? 'unexpected end of input' : `unexpected '${offendingChar}'`}
+                      </span>
+                    </pre>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         ) : filteredDifferences.length === 0 ? (
-          <div className="p-3 text-center text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="p-3 text-center text-xs text-[#52525B] dark:text-[#A1A1AA]">
             {diffResult.differences?.length === 0 ? (
-              <span className="flex items-center justify-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span className="flex items-center justify-center gap-1.5 text-[#15803D] dark:text-[#34D399] font-semibold">
                 <CheckCircle2 className="w-4 h-4" />
                 Both JSON documents are completely identical.
               </span>
@@ -346,34 +395,34 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
             {filteredDifferences.map((diff, i) => (
               <div
                 key={i}
-                className="flex flex-col sm:flex-row sm:items-center justify-between p-2 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 font-mono text-xs gap-1.5"
+                className="flex flex-col sm:flex-row sm:items-center justify-between p-2 rounded-lg bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4DFD5] dark:border-[#323238] font-mono text-xs gap-1.5"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 border ${
                       diff.status === 'added'
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                        ? 'bg-[#ECFDF5] text-[#15803D] dark:bg-[#064E3B]/60 dark:text-[#34D399] border-[#A7F3D0] dark:border-[#065F46]'
                         : diff.status === 'removed'
-                        ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
-                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
+                        ? 'bg-[#FFF1F2] text-[#C81E3D] dark:bg-[#3B0D18] dark:text-[#FB7185] border-[#FECDD3] dark:border-[#881337]'
+                        : 'bg-[#FFFBEB] text-[#B45309] dark:bg-[#451A03]/60 dark:text-[#FBBF24] border-[#FDE68A] dark:border-[#92400E]'
                     }`}
                   >
                     {diff.status}
                   </span>
-                  <span className="font-semibold text-neutral-800 dark:text-neutral-200 break-all">
+                  <span className="font-semibold text-[#18181B] dark:text-[#FAFAFA] break-all">
                     {diff.path}
                   </span>
                 </div>
 
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center gap-2 flex-wrap pl-6 sm:pl-0">
+                <div className="text-[11px] text-[#52525B] dark:text-[#A1A1AA] flex items-center gap-2 flex-wrap pl-6 sm:pl-0">
                   {diff.leftVal !== undefined && (
-                    <span className="line-through text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded break-all">
+                    <span className="line-through text-[#C81E3D] dark:text-[#FB7185] bg-[#FFF1F2] dark:bg-[#3B0D18] px-1.5 py-0.5 rounded break-all">
                       {JSON.stringify(diff.leftVal)}
                     </span>
                   )}
                   {diff.status === 'modified' && <span>→</span>}
                   {diff.rightVal !== undefined && (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded break-all">
+                    <span className="text-[#15803D] dark:text-[#34D399] font-semibold bg-[#ECFDF5] dark:bg-[#064E3B]/50 px-1.5 py-0.5 rounded break-all">
                       {JSON.stringify(diff.rightVal)}
                     </span>
                   )}
@@ -386,4 +435,3 @@ export const JsonDiffView: React.FC<JsonDiffViewProps> = ({ leftText, onLeftText
     </div>
   );
 };
-

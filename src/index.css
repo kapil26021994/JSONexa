@@ -1,3 +1,62 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF8F5;
+    color: #18181B;
+  }
+
+  html.dark {
+    background-color: #121214;
+    color: #FAFAFA;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.mobile-action-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #C81E3D #EFECE5;
+}
+
+.dark .mobile-action-scroll {
+  scrollbar-color: #E11D48 #27272A;
+}
+
+.mobile-action-scroll::-webkit-scrollbar {
+  height: 5px;
+  display: block;
+}
+
+.mobile-action-scroll::-webkit-scrollbar-track {
+  background: #EFECE5;
+  border-radius: 9999px;
+}
+
+.dark .mobile-action-scroll::-webkit-scrollbar-track {
+  background: #27272A;
+}
+
+.mobile-action-scroll::-webkit-scrollbar-thumb {
+  background: #C81E3D;
+  border-radius: 9999px;
+}
+
+.mobile-action-scroll::-webkit-scrollbar-thumb:hover {
+  background: #A81631;
+}
+
+.dark .mobile-action-scroll::-webkit-scrollbar-thumb {
+  background: #E11D48;
+}

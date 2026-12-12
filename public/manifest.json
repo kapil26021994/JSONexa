@@ -1,16 +1,16 @@
 {
-  "short_name": "JSONPilot",
-  "name": "JSONPilot — Private JSON Developer Toolkit & Schema Inspector",
-  "description": "Fast, 100% client-side privacy JSON formatter, validator, tree inspector, and JSON-LD schema builder.",
+  "short_name": "JSONexa",
+  "name": "JSONexa — Fast, Privacy-First JSON Developer Toolkit",
+  "description": "Format, validate with line pointers, auto-repair, query with JSONPath, diff, and convert JSON to CSV, YAML, or XML locally in your browser with JSONexa.",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ],
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#4f46e5",
-  "background_color": "#0a0a0a"
+  "theme_color": "#C81E3D",
+  "background_color": "#FAF8F5"
 }
